@@ -1,0 +1,178 @@
+<style>
+  .dir { margin-bottom: 1.5rem; max-width: 1100px; }
+  .dir svg { display: block; width: 100%; height: auto; }
+  .dir:hover { transform: none; }
+  .dir .card-body h3 { font-size: 1.1rem; }
+  svg text { font-family: system-ui, sans-serif; }
+</style>
+
+<h2>Which board would you enjoy looking at for 45 minutes?</h2>
+<p class="subtitle">Same board in all three: 48 spaces, 32 steps a lap. You (red) rolled 6 and must choose a side. Click your favourite. Names and numbers are placeholders.</p>
+
+<div class="card dir" data-choice="a-classic" onclick="toggleSelect(this)">
+  <svg id="svgA" viewBox="0 0 1000 720" role="img" aria-label="Classic rectangular board"></svg>
+  <div class="card-body"><h3>A. Classic board</h3><p>Closest to Monopoly. Names and prices fit on every space, so it is the easiest to read. Looks the least like a city.</p></div>
+</div>
+<div class="card dir" data-choice="b-map" onclick="toggleSelect(this)">
+  <svg id="svgB" viewBox="0 0 1000 600" role="img" aria-label="City map with curved roads"></svg>
+  <div class="card-body"><h3>B. City map</h3><p>Roads visibly split and rejoin, so the path choice is clearest here. Spaces are small, so details appear when you point at one.</p></div>
+</div>
+<div class="card dir" data-choice="c-skyline" onclick="toggleSelect(this)">
+  <svg id="svgC" viewBox="0 0 1000 530" role="img" aria-label="Tilted skyline with raised buildings"></svg>
+  <div class="card-body"><h3>C. Skyline</h3><p>Tilted view where buildings rise as you develop. The most satisfying to watch grow. Tall buildings can hide spaces behind them, and it takes the most work to make.</p></div>
+</div>
+
+<script>
+(function () {
+  const ZONES = {
+    mixed: { name: 'Mixed use', fill: '#efe6d2', edge: '#b9a67c', bld: '#a58b54' },
+    res:   { name: 'Residential', fill: '#cfe8c9', edge: '#6aa35f', bld: '#4f8f45' },
+    mall:  { name: 'Malls', fill: '#f8cfdc', edge: '#cc6a8c', bld: '#b84871' },
+    ind:   { name: 'Industrial', fill: '#f6dda6', edge: '#c08f2c', bld: '#a87413' },
+    off:   { name: 'Offices', fill: '#c6dcf5', edge: '#5a8cc4', bld: '#346ba8' }
+  };
+  const PLAYERS = [
+    { n: 'You', c: '#d62839', w: 4250 }, { n: 'The Hoarder', c: '#5b3fa0', w: 5100 },
+    { n: 'The Builder', c: '#0b7a75', w: 3900 }, { n: 'The Trader', c: '#c65d00', w: 3300 }
+  ];
+  // Levels: 0 = empty, 1-3 = building size. o = owner index.
+  const own = {
+    left:  { 2: [0, 1], 4: [2, 2], 6: [1, 0] },
+    top1:  { 0: [0, 1], 1: [0, 2], 3: [2, 1], 5: [3, 0], 6: [2, 2] },
+    top2:  { 1: [1, 2], 3: [1, 3], 4: [1, 1], 6: [3, 2] },
+    right: { 1: [3, 1], 4: [0, 2], 6: [2, 1] },
+    bot1:  { 1: [2, 1], 2: [2, 2], 5: [0, 1] },
+    bot2:  { 0: [1, 3], 2: [1, 2], 3: [0, 3], 6: [3, 1] }
+  };
+  // Lap order: left road up, top split, right road down, bottom split, back to GO.
+  const spaces = [];
+  const add = (seg, i, zone, x, y) => {
+    const o = (own[seg] || {})[i];
+    spaces.push({ seg, i, zone, x, y, owner: o ? o[0] : null, lvl: o ? o[1] : 0,
+      go: seg === 'left' && i === 0,
+      transit: (seg === 'left' && i === 3) || (seg === 'right' && i === 3),
+      event: (seg === 'left' && i === 1) || (seg === 'right' && i === 5),
+      you: seg === 'left' && i === 5,
+      pick: (seg === 'top1' || seg === 'top2') && i === 3 });
+  };
+  for (let i = 0; i < 8; i++) {
+    add('left', i, 'mixed', 0, 7 - i);
+    add('top1', i, 'res', i + 1, 0);
+    add('top2', i, 'mall', i + 1, 1);
+    add('right', i, 'mixed', 9, i);
+    add('bot1', i, 'ind', 8 - i, 7);
+    add('bot2', i, 'off', 8 - i, 6);
+  }
+  const rect = (x, y, w, h, f, s, sw, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r || 0}" fill="${f}" stroke="${s || 'none'}" stroke-width="${sw || 1}"/>`;
+  const txt = (x, y, s, size, o) => { o = o || {}; return `<text x="${x}" y="${y}" font-size="${size}" fill="${o.f || '#26241f'}" font-weight="${o.b ? 700 : 400}" text-anchor="${o.a || 'start'}">${s}</text>`; };
+  const label = s => s.go ? 'GO' : s.transit ? 'Station' : s.event ? 'City event' : '';
+
+  function wealth(x, y, w) {
+    let h = rect(x, y, w, 132, '#fffdf7', '#b9b09a', 1, 8) + txt(x + 12, y + 21, 'Race to $10,000', 14, { b: 1 });
+    PLAYERS.forEach((p, i) => {
+      const yy = y + 42 + i * 24, bx = x + 100, bw = w - 160;
+      h += txt(x + 12, yy, p.n, 12.5) + rect(bx, yy - 9, bw, 9, '#e6dfcd', null, 0, 4) +
+        rect(bx, yy - 9, bw * p.w / 10000, 9, p.c, null, 0, 4) + txt(x + w - 10, yy, '$' + p.w.toLocaleString('en-US'), 12, { a: 'end' });
+    });
+    return h;
+  }
+  function choice(x, y, w) {
+    const hw = (w - 34) / 2;
+    return rect(x, y, w, 132, '#fffdf7', '#d62839', 2, 8) + txt(x + 12, y + 22, 'You rolled 6. Which way?', 14, { b: 1 }) +
+      [['res', 'Pay $40 rent', 'Builder'], ['mall', 'Pay $520 rent', 'Hoarder']].map((c, k) => {
+        const bx = x + 12 + k * (hw + 10), z = ZONES[c[0]];
+        return rect(bx, y + 34, hw, 84, z.fill, z.edge, 1.5, 6) + txt(bx + 9, y + 55, z.name, 13, { b: 1 }) + txt(bx + 9, y + 78, c[1], 13) + txt(bx + 9, y + 98, 'to ' + c[2], 12);
+      }).join('');
+  }
+  const pawn = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-9 10 L9 10 L4 -4 L-4 -4 Z" fill="#d62839" stroke="#fff" stroke-width="1.5"/><circle cy="-9" r="6.5" fill="#d62839" stroke="#fff" stroke-width="1.5"/></g>`;
+
+  // A. Classic
+  (function () {
+    const cw = 88, ch = 80, gap = 26, mx = 34, my = 40;
+    const px = x => mx + x * cw + (x > 0 ? gap : 0) + (x > 8 ? gap : 0), py = y => my + y * ch;
+    let h = rect(0, 0, 1000, 720, '#dfe9df');
+    const L = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5d5a50" stroke-width="6" stroke-linecap="round"/>`;
+    [[0, 0], [0, 1], [7, 6], [7, 7]].forEach(([a, b]) => {
+      h += L(px(0) + cw - 6, py(a) + ch / 2, px(1) + 6, py(b) + ch / 2) + L(px(8) + cw - 6, py(b) + ch / 2, px(9) + 6, py(a) + ch / 2);
+    });
+    spaces.forEach(s => {
+      const z = ZONES[s.zone], x = px(s.x), y = py(s.y);
+      h += rect(x + 2, y + 2, cw - 4, ch - 4, s.go ? '#fff' : s.transit ? '#d9d9d9' : s.event ? '#fff7d1' : z.fill, s.pick ? '#d62839' : z.edge, s.pick ? 4 : 1.5, 4);
+      if (label(s)) h += txt(x + cw / 2, y + 46, label(s), s.go ? 24 : 13, { b: 1, a: 'middle' });
+      else {
+        h += txt(x + 9, y + 20, ({ mixed: 'Main St', res: 'Elm Row', mall: 'Plaza', ind: 'Dock Rd', off: 'Tower Sq' })[s.zone] + ' ' + (s.i + 1), 12, { b: 1 });
+        if (s.owner !== null) h += rect(x + 4, y + ch - 12, cw - 8, 8, PLAYERS[s.owner].c, null, 0, 2);
+        else h += txt(x + 9, y + 66, '$' + ({ mixed: 180, res: 100, mall: 320, ind: 120, off: 380 })[s.zone], 12);
+        for (let k = 0; k < s.lvl; k++) h += rect(x + 10 + k * 20, y + 52 - (k + 1) * 8, 16, 12 + k * 8, z.bld, null, 0, 1);
+      }
+      if (s.you) h += pawn(x + cw - 20, y + 44, 1.3);
+    });
+    h += wealth(170, 222, 310) + choice(500, 222, 320);
+    h += txt(495, 400, 'Residential / Malls above, Industrial / Offices below. Coloured bar = owner.', 13, { a: 'middle', f: '#4a473e' });
+    document.getElementById('svgA').innerHTML = h;
+  })();
+
+  // B. City map
+  (function () {
+    const bow = i => 24 + 40 * Math.sin(Math.PI * (i + .5) / 8);
+    const pos = s => {
+      const t = s.i / 7, side = 46 * Math.sin(Math.PI * t), x = 190 + s.i * 88.5;
+      if (s.seg === 'left') return [104 - side, 452 - 304 * t];
+      if (s.seg === 'right') return [896 + side, 148 + 304 * t];
+      if (s.seg === 'top1') return [x, 106 - bow(s.i)];
+      if (s.seg === 'top2') return [x, 106 + bow(s.i)];
+      return [1000 - x, s.seg === 'bot1' ? 494 + bow(s.i) : 494 - bow(s.i)];
+    };
+    const pts = seg => spaces.filter(s => s.seg === seg).map(pos);
+    const all = { left: pts('left'), right: pts('right') };
+    const road = p => { const d = 'M' + p.map(a => a.join(' ')).join(' L'); return `<path d="${d}" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b7b3a6" stroke-width="2" stroke-dasharray="7 7"/>`; };
+    let h = rect(0, 0, 1000, 600, '#dbe7d3') + '<path d="M0 330 C200 280 330 350 500 318 S820 270 1000 320 L1000 356 C820 306 660 352 500 354 S200 316 0 366 Z" fill="#b5d5e6"/>';
+    h += road(all.left) + road(all.right);
+    ['top1', 'top2'].forEach(k => h += road([all.left[7]].concat(pts(k), [all.right[0]])));
+    ['bot1', 'bot2'].forEach(k => h += road([all.right[7]].concat(pts(k), [all.left[0]])));
+    spaces.forEach(s => {
+      const [x, y] = pos(s), z = ZONES[s.zone];
+      const f = s.go ? '#fff' : s.transit ? '#d9d9d9' : s.event ? '#fff7d1' : z.fill;
+      if (s.pick) h += `<circle cx="${x}" cy="${y}" r="26" fill="none" stroke="#d62839" stroke-width="4"/>`;
+      h += `<circle cx="${x}" cy="${y}" r="19" fill="${f}" stroke="${s.owner !== null ? PLAYERS[s.owner].c : z.edge}" stroke-width="${s.owner !== null ? 4 : 1.5}"/>`;
+      if (label(s)) h += txt(x, y + 5, s.go ? 'GO' : s.transit ? 'T' : '?', 14, { b: 1, a: 'middle' });
+      for (let k = 0; k < s.lvl; k++) h += rect(x - s.lvl * 4 + k * 8, y + 8 - 8 - k * 5, 7, 8 + k * 5, z.bld);
+      if (s.you) h += pawn(x, y, 1.3);
+    });
+    h += txt(500, 111, 'Residential above, Malls below', 13, { a: 'middle', b: 1, f: '#4a473e' }) + txt(500, 499, 'Offices above, Industrial below', 13, { a: 'middle', b: 1, f: '#4a473e' });
+    h += wealth(180, 234, 310) + choice(510, 234, 310);
+    document.getElementById('svgB').innerHTML = h;
+  })();
+
+  // C. Skyline
+  (function () {
+    const ox = 447, oy = 130, a = 38, b = 19;
+    const gx = x => x + (x > 0 ? .4 : 0) + (x > 8 ? .4 : 0);
+    const P = (x, y, z) => [ox + (x - y) * a, oy + (x + y) * b - (z || 0)].join(',');
+    const poly = (p, f, s, w) => `<polygon points="${p.join(' ')}" fill="${f}" stroke="${s || 'none'}" stroke-width="${w || 1}" stroke-linejoin="round"/>`;
+    const shade = (c, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(c.substr(i, 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+    const box = (x, y, w, d, z, c) =>
+      poly([P(x, y + d), P(x + w, y + d), P(x + w, y + d, z), P(x, y + d, z)], shade(c, .95)) +
+      poly([P(x + w, y), P(x + w, y + d), P(x + w, y + d, z), P(x + w, y, z)], shade(c, .72)) +
+      poly([P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z)], shade(c, 1.35));
+    let h = rect(0, 0, 1000, 530, '#cfe3ee') + poly([P(-.35, -.35), P(11.15, -.35), P(11.15, 8.35), P(-.35, 8.35)], '#9db894') +
+      poly([P(1.6, 2.2), P(9.2, 2.2), P(9.2, 5.8), P(1.6, 5.8)], '#84ad78');
+    for (let k = 0; k < 12; k++) { const x = 2.1 + (k % 6) * 1.25, y = k < 6 ? 2.9 : 5; const [cx, cy] = P(x, y, 9).split(','); h += `<circle cx="${cx}" cy="${cy}" r="8" fill="#4f8048"/>`; }
+    const order = spaces.slice().sort((p, q) => (p.x + p.y) - (q.x + q.y));
+    order.forEach(s => {
+      const x = gx(s.x), z = ZONES[s.zone];
+      h += poly([P(x + .04, s.y + .04), P(x + .96, s.y + .04), P(x + .96, s.y + .96), P(x + .04, s.y + .96)], s.go ? '#fff' : s.transit ? '#d9d9d9' : s.event ? '#fff7d1' : z.fill, s.pick ? '#d62839' : z.edge, s.pick ? 4 : 1);
+      if (s.owner !== null) h += poly([P(x + .06, s.y + .8), P(x + .94, s.y + .8), P(x + .94, s.y + .94), P(x + .06, s.y + .94)], PLAYERS[s.owner].c);
+    });
+    order.forEach(s => {
+      const x = gx(s.x), z = ZONES[s.zone], c = P(x + .5, s.y + .5).split(',').map(Number);
+      if (label(s)) h += txt(c[0], c[1] + 5, s.go ? 'GO' : s.transit ? 'T' : '?', 14, { b: 1, a: 'middle' });
+      if (s.lvl) h += box(x + .24, s.y + .2, .52, .5, [0, 13, 27, 48][s.lvl], z.bld);
+      if (s.you) h += pawn(c[0], c[1] - 6, 1.4);
+    });
+    h += wealth(16, 14, 290) + choice(690, 14, 294);
+    h += [['res', 800, 206], ['mall', 800, 226], ['ind', 800, 246], ['off', 800, 266], ['mixed', 800, 286]].map(k => rect(k[1] + 60, k[2] - 11, 13, 13, ZONES[k[0]].fill, ZONES[k[0]].edge, 1.5, 2) + txt(k[1] + 80, k[2], ZONES[k[0]].name, 13)).join('');
+    document.getElementById('svgC').innerHTML = h;
+  })();
+})();
+</script>
