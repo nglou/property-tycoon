@@ -1450,3 +1450,36 @@ it('flags each failing check', () => {
 - [ ] **Step 5: Run the full test suite.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS. Rent tests that pin numbers from Task 4 will fail when `buildings.ts` values change. Update the expected values in those tests to the new numbers, keeping each test's scenario the same.
 - [ ] **Step 6: Write the balance report.** It records the final value of every check, the average rounds for each length, the changes made and why, and the run time.
 - [ ] **Step 7: Commit** with `git add src tests docs/balance && git commit -m "balance: tune numbers to pass all simulator checks"`.
+
+---
+
+### Task 15: README and CLAUDE.md
+
+**Files:**
+- Create: `README.md`, `CLAUDE.md`
+
+**Interfaces:** None. These are documentation, describing what Tasks 1–14 actually built. Read the code and `docs/balance/` for facts, and don't copy the plan's intentions where the code differs.
+
+`README.md` is written for someone working on the code. It has these sections, in this order:
+1. **What this is.** Two or three sentences: a Monopoly-inspired property game against computer rivals, where building choices interact with neighbours. Plan 1 delivers the rules, rivals and balance simulator; the browser screens are Plan 2.
+2. **Requirements.** Node 18 or later, and npm.
+3. **Getting started.** `npm install`, `npm test`, `npm run typecheck`.
+4. **Balance simulator.** `npm run sim` with its flags (`--games`, `--zone-games`, `--length`, `--seed-start`, `--json`), what the checks mean, and that the exit code is 1 when any check fails. Link the latest report in `docs/balance/`.
+5. **Project layout.** One line per folder under `src/` (`engine`, `ai`, `sim`) and per key file, taken from the actual tree.
+6. **Design documents.** Links to the spec, this plan and the balance report.
+
+`CLAUDE.md` holds the rules future sessions must follow. Each is one line, with a short reason where it isn't obvious:
+- The spec (`docs/superpowers/specs/2026-12-16-property-tycoon-design.md`) is the authority; plans argue from it.
+- The engine is pure: `applyAction` clones once, and handlers mutate only that draft. `GameState` stays plain JSON, because saving and replaying depend on it.
+- All randomness goes through `src/engine/rng.ts`. No `Math.random` under `src/`, because setup codes and replays depend on it.
+- Rivals see only `viewFor(state, seat)`: no dice state and no other player's sealed bids, because the spec forbids rivals that appear to cheat.
+- Balance numbers live only in `tuning.ts`, `buildings.ts`, `events.ts` and `src/ai/styles.ts`. After changing them, re-run `npm run sim` and update the balance report.
+- Original names and wording only; nothing from Monopoly's branding.
+- Node 18 is the target, so keep `vitest@^2` and `typescript@^5`; Vite 7 and Vitest 3 need Node 20.
+- Work test first. Run `npx vitest run && npx tsc --noEmit` before every commit.
+- Use `src/engine/testing.ts` helpers (`testState`, `give`, `place`, `forceDice`) in tests rather than building states by hand.
+
+- [ ] **Step 1: Read the actual tree and scripts.** Run `git ls-files src tests docs` and read `package.json` and `src/sim/cli.ts` (for the flags), so that both files describe what exists.
+- [ ] **Step 2: Write `README.md` and `CLAUDE.md`** with the content above.
+- [ ] **Step 3: Check every command in them.** Run each command the README names (`npm test`, `npm run typecheck`, and `npm run sim -- --games 20 --zone-games 5`). Expected: they run as described.
+- [ ] **Step 4: Commit** with `git add README.md CLAUDE.md && git commit -m "docs: README and CLAUDE.md"`.
