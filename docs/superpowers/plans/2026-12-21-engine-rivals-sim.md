@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** All 15 tasks are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. The balance numbers are tuned and pass every check (see `docs/balance/`). Next is the final review of the whole branch.
+**Status (22 Dec 2026):** Complete. All 15 tasks and the final review are done, and the work was merged to `main` as one commit. The balance numbers are tuned and pass every check (see `docs/balance/`). Plan 2 continues in `2026-12-22-browser-screens.md`.
 
 ## Global Constraints
 

@@ -2,7 +2,7 @@
 
 ## What this is
 
-A property-trading board game against computer rivals, where the rent a building earns depends partly on what stands next to it. So far the repository holds the rules engine, the rivals and a balance simulator. There is nothing to play on screen yet: the browser screens are Plan 2, which has not been written.
+A property-trading board game against computer rivals, where the rent a building earns depends partly on what stands next to it. So far the repository holds the rules engine, the rivals and a balance simulator. The browser screens (Plan 2) are being built: only the start screen exists so far, so there is nothing to play yet.
 
 ## Requirements
 
@@ -15,7 +15,10 @@ A property-trading board game against computer rivals, where the rent a building
 npm install
 npm test
 npm run typecheck
+npm run build
 ```
+
+`npm run build` writes the game to `dist/property-tycoon.html`, one file that opens by double-clicking. `npm run test:browser` builds it and tests it in Edge or Chrome, one of which must be installed.
 
 ## Balance simulator
 
@@ -83,10 +86,17 @@ Latest results: [balance report, 22 December 2026](docs/balance/2026-12-22-balan
   - `worker.ts`: child process that plays games.
   - `play.ts`: plays one game and records it.
   - `metrics.ts`: the summary figures and checks.
-- `tests/`: tests, in the same `engine`, `ai` and `sim` folders.
+- `src/ui/`: the browser screens, in progress.
+  - `main.tsx` and `app.tsx`: start the page and choose the screen.
+  - `screens/start.tsx`: the start screen.
+  - `seed.ts`: picks the seed of a new game.
+  - `theme.ts` and `styles.css`: colours, names and page styles.
+- `scripts/build.mjs`: builds the single page.
+- `tests/`: tests, in the same `engine`, `ai`, `sim` and `ui` folders. `tests/browser/` drives the built page.
 
 ## Design documents
 
 - [Design spec](docs/superpowers/specs/2026-12-16-property-tycoon-design.md)
 - [Plan 1: rules engine, rivals and balance simulator](docs/superpowers/plans/2026-12-21-engine-rivals-sim.md)
+- [Plan 2: browser screens](docs/superpowers/plans/2026-12-22-browser-screens.md)
 - [Balance report](docs/balance/2026-12-22-balance-report.md)

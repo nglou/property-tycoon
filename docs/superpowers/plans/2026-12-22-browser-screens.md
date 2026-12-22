@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`. The picked look is option C in `docs/superpowers/specs/2026-12-16-board-mockup.html`.
 
+**Status (22 Dec 2026):** Task 1 of 11 is done and reviewed on branch `plan-2-screens`. Next is Task 2.
+
 ## Global Constraints
 
 - Node 18 is the target. Pin `preact@^10.29`, `preact-render-to-string@^6.8`, `esbuild@^0.28` and `playwright-core@1.49.1` (exact: later versions need Node 20). All but `preact` are devDependencies. Do not use Vite 7 or Vitest 4.
