@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** Tasks 1–7 of 15 are done and reviewed on branch `plan-1-engine`. Next is Task 8 (trading).
+**Status (22 Dec 2026):** Tasks 1–8 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine is complete. Next is Task 9 (rival view, styles and valuation).
 
 ## Global Constraints
 
@@ -986,7 +986,7 @@ These rules are pinned:
   - `"limit"` when a rival proposer already has `lastOfferLap[to] === lap`. The human has no limit.
 - **`respondTrade`** is made by `offer.to`. Its `reason` is free text and is always logged, as the last log entry of the response, for example `"The Hoarder accepted: Deal."`. On accept, the offer is checked again: if it is still valid, `applyTrade` swaps the spaces (each keeping its mortgage flag) and the cash; if not, it is logged as no longer valid. Either way the phase returns to `resume`. When `resume` is `pay`, call `settlePayments(d, resume.then)` so that a now-affordable debt settles.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/trade.test.ts
@@ -1029,10 +1029,10 @@ it('Review Focus 3: selling a lot mid-debt settles the debt and resumes the turn
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/trade.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `trade.ts`** and wire it into `game.ts`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: trading with rival offer limits"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/trade.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `trade.ts`** and wire it into `game.ts`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: trading with rival offer limits"`.
 
 ---
 
