@@ -206,6 +206,13 @@ describe('finding an offer', () => {
     expect(find(s, 3, { ...STYLE_WEIGHTS.trader, onlyZone: 'mall' })).toBeNull();
   });
 
+  it.each([['a station', [2, 25, 29], 5], ['a mixed lot', [1], 3]] as const)('asks for %s whatever its zone focus', (_, held, wanted) => {
+    const s = testState(); s.current = 3; s.phase = { kind: 'manage' };
+    for (const id of held) give(s, 3, id);
+    give(s, 1, wanted);
+    expect(find(s, 3, { ...STYLE_WEIGHTS.trader, onlyZone: 'off' })).toMatchObject({ to: 1, getSpaces: [wanted] });
+  });
+
   it('can ask for a mortgaged space', () => {
     const s = nearSet(); s.holdings[10]!.mortgaged = true;
     const offer = find(s, 3)!;

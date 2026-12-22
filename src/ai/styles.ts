@@ -12,7 +12,7 @@ export interface Weights {
   envy: number;         // weight on a trade partner's gain
   proposeEvery: 'lap' | 'setOnly';
   tradeMargin: number;  // minimum own gain to propose or accept
-  onlyZone?: Zone;      // zone-focus test bot: buys and bids only on lots of this zone
+  onlyZone?: Zone;      // zone-focus test bot: takes no lot of the other three zones
 }
 
 export const STYLE_WEIGHTS: Record<Style, Weights> = {

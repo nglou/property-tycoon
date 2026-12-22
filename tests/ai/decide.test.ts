@@ -108,12 +108,12 @@ describe('buying', () => {
     expect(withWeights(s, { ...BARE, buyMargin: -1 })).toEqual({ type: 'buy' });
   });
 
-  it('the zone-focus bot only buys in its zone', () => {
+  it('the zone-focus bot passes on a lot of another zone', () => {
     const s = testState(); s.current = 1; s.phase = { kind: 'buy', spaceId: 9 };
     expect(decide(viewFor(s, 1), 1, { ...STYLE_WEIGHTS.builder, onlyZone: 'off' })).toEqual({ type: 'decline' });
   });
 
-  it.each([[9, 'buy'], [16, 'decline'], [5, 'decline'], [1, 'decline']])('a residential bot at space %i will %s', (spaceId, type) => {
+  it.each([[9, 'buy'], [5, 'buy'], [1, 'buy'], [16, 'decline'], [32, 'decline'], [40, 'decline']])('a residential bot at space %i will %s', (spaceId, type) => {
     const s = turnOf1({ kind: 'buy', spaceId });
     expect(d(s, 1, 'hoarder')).toEqual({ type: 'buy' });
     expect(withWeights(s, { ...STYLE_WEIGHTS.hoarder, onlyZone: 'res' })).toEqual({ type });
@@ -144,10 +144,10 @@ describe('bidding', () => {
     s.players[1]!.cash = 9; expect(withWeights(s, { ...BARE, bidShade: 1 })).toEqual(bid(0));
   });
 
-  it('passes on whatever onlyZone blocks: other zones, stations and mixed lots', () => {
+  it('with onlyZone, bids on its zone, stations and mixed lots, but not other zones', () => {
     const res: Weights = { ...STYLE_WEIGHTS.hoarder, onlyZone: 'res' };
-    expect((withWeights(auction(9), res) as { amount: number }).amount).toBeGreaterThan(0);
-    for (const spaceId of [16, 5, 1]) expect(withWeights(auction(spaceId), res)).toEqual(bid(0));
+    for (const spaceId of [9, 5, 1]) expect((withWeights(auction(spaceId), res) as { amount: number }).amount).toBeGreaterThan(0);
+    for (const spaceId of [16, 32, 40]) expect(withWeights(auction(spaceId), res)).toEqual(bid(0));
   });
 
   it('a later bidder bids legally, unmoved by the earlier bids', () => {

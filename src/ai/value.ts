@@ -8,9 +8,11 @@ import { netWorth } from '../engine/worth';
 /** Score differences smaller than this are rounding noise, and count as ties. */
 export const NOISE = 1e-6;
 
-/** Whether the weights' zone focus lets the player go after the space. */
-export const allowsSpace = (v: GameState, w: Weights, spaceId: number): boolean =>
-  w.onlyZone === undefined || v.board.spaces[spaceId]!.zone === w.onlyZone;
+/** Whether the weights' zone focus lets the player go after the space: its zone's lots, stations and mixed lots. */
+export const allowsSpace = (v: GameState, w: Weights, spaceId: number): boolean => {
+  const { kind, zone } = v.board.spaces[spaceId]!;
+  return w.onlyZone === undefined || kind === 'station' || zone === 'mixed' || zone === w.onlyZone;
+};
 
 /** What each space charges, by space id: now, and with no event running. */
 export interface Rents { now: number[]; calm: number[] }

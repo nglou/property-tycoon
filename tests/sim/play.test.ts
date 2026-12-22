@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { decide } from '../../src/ai/decide';
 import { STYLE_WEIGHTS } from '../../src/ai/styles';
 import { viewFor } from '../../src/ai/view';
-import { BUILDINGS } from '../../src/engine/buildings';
 import { actorOf, applyAction, newGame } from '../../src/engine/game';
 import { encodeSetup, type GameSetup } from '../../src/engine/setup';
 import type { BuildingId, GameState } from '../../src/engine/types';
@@ -12,14 +11,20 @@ import { playGame, type SeatSpec } from '../../src/sim/play';
 const seats: SeatSpec[] = [{ style: 'hoarder' }, { style: 'builder' }, { style: 'trader' }, { style: 'builder' }];
 const builtIds = (builds: Partial<Record<BuildingId, number>>): BuildingId[] => Object.keys(builds) as BuildingId[];
 
-/** Plays the game out by hand, reading builds and leaders off the states rather than the actions. */
-function replay(setup: GameSetup, maxRounds: number) {
-  let s = newGame(setup, { seats: seats.map(seat => seat.style) });
+/** Plays the game out by hand, reading builds, holdings and leaders off the states rather than the actions. */
+function replay(setup: GameSetup, maxRounds: number, specs: SeatSpec[] = seats) {
+  let s = newGame(setup, { seats: specs.map(seat => seat.style) });
+  const held = new Set<string>(); // every zone ever owned, with stations as 'station'
   const builds: Partial<Record<BuildingId, number>> = {};
   const endOfRound: GameState[] = [];
   while (s.phase.kind !== 'over' && s.round <= maxRounds) {
     const actor = actorOf(s)!;
-    const next = applyAction(s, actor, decide(viewFor(s, actor), actor, STYLE_WEIGHTS[seats[actor]!.style]));
+    const { style, onlyZone } = specs[actor]!;
+    const weights = onlyZone === undefined ? STYLE_WEIGHTS[style] : { ...STYLE_WEIGHTS[style], onlyZone };
+    const next = applyAction(s, actor, decide(viewFor(s, actor), actor, weights));
+    next.holdings.forEach(({ owner }, id) => {
+      if (owner !== null) held.add(next.board.spaces[id]!.zone ?? next.board.spaces[id]!.kind);
+    });
     next.holdings.forEach(({ building, level }, id) => {
       if (level === 1 && s.holdings[id]!.level === 0) builds[building!] = (builds[building!] ?? 0) + 1;
     });
@@ -32,7 +37,7 @@ function replay(setup: GameSetup, maxRounds: number) {
   for (const { id, bankrupt } of half?.players ?? []) {
     if (!bankrupt && (leader === null || netWorth(half!, id) > netWorth(half!, leader))) leader = id;
   }
-  return { rounds, leaderAtHalf: leader, builds };
+  return { result: { rounds, leaderAtHalf: leader, builds }, held };
 }
 
 describe('playGame', () => {
@@ -80,17 +85,18 @@ describe('playGame', () => {
     expect(r.seats[0]).not.toBe(frozen[0]);
   });
 
-  it('keeps a zone-focused seat to its zone', () => {
+  it('keeps a zone-focused seat off the other three zones', () => {
     const setup: GameSetup = { seed: 3, rivals: 3, length: 'medium' };
-    const zonesBuilt = (specs: SeatSpec[]) =>
-      new Set(builtIds(playGame(setup, specs, { maxRounds: 40 }).builds).map(id => BUILDINGS[id].zone));
-    expect([...zonesBuilt(seats.map(seat => ({ ...seat, onlyZone: 'res' })))]).toEqual(['res']);
-    expect(zonesBuilt(seats).size).toBeGreaterThan(1);
+    const focused: SeatSpec[] = seats.map(seat => ({ ...seat, onlyZone: 'res' }));
+    const { result, held } = replay(setup, 40, focused);
+    expect(playGame(setup, focused, { maxRounds: 40 })).toMatchObject(result);
+    expect([...held].sort()).toEqual(['mixed', 'res', 'station']);
+    expect(replay(setup, 40).held.size).toBeGreaterThan(3);
   }, 60_000);
 
   it('records the same builds and halfway leader as a replay of the game', () => {
     const setup: GameSetup = { seed: 3, rivals: 3, length: 'short' };
-    const expected = replay(setup, 40);
+    const expected = replay(setup, 40).result;
     expect(builtIds(expected.builds).length).toBeGreaterThan(0);
     expect(playGame(setup, seats, { maxRounds: 40 })).toMatchObject(expected);
   }, 60_000);
