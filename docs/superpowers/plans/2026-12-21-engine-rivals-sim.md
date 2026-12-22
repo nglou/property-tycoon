@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
+**Status (22 Dec 2026):** Tasks 1–6 of 15 are done and reviewed on branch `plan-1-engine`. Next is Task 7 (debt, bankruptcy and winning).
+
 ## Global Constraints
 
 - Node 18 is installed, so pin `typescript@^5.6`, `vitest@^2.1` and `tsx@^4.19`. Vite 7, Vitest 3 and later need Node 20 and must not be used.
@@ -99,9 +101,9 @@ docs/balance/   simulator reports (Task 14)
   - `encodeSetup(s: GameSetup): string`
   - `decodeSetup(code: string): GameSetup | null`
 
-- [ ] **Step 1: Scaffold the project.** `package.json` uses `"type": "module"` and these scripts: `"test": "vitest run"`, `"typecheck": "tsc --noEmit"`, `"sim": "tsx src/sim/cli.ts"`. The devDependencies are `typescript@^5.6`, `vitest@^2.1`, `tsx@^4.19` and `@types/node@^18`. In `tsconfig.json`, set `strict`, `noUncheckedIndexedAccess`, target `ES2022`, module `ESNext`, moduleResolution `Bundler`, `include: ["src", "tests"]`. Run `npm install`.
+- [x] **Step 1: Scaffold the project.** `package.json` uses `"type": "module"` and these scripts: `"test": "vitest run"`, `"typecheck": "tsc --noEmit"`, `"sim": "tsx src/sim/cli.ts"`. The devDependencies are `typescript@^5.6`, `vitest@^2.1`, `tsx@^4.19` and `@types/node@^18`. In `tsconfig.json`, set `strict`, `noUncheckedIndexedAccess`, target `ES2022`, module `ESNext`, moduleResolution `Bundler`, `include: ["src", "tests"]`. Run `npm install`.
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```ts
 // tests/engine/rng.test.ts
@@ -155,15 +157,15 @@ it('round-trips S, M and L', () => {
 });
 ```
 
-- [ ] **Step 3: Run the tests and confirm they fail.** Run `npx vitest run tests/engine`. Expected: FAIL with "Failed to resolve import".
+- [x] **Step 3: Run the tests and confirm they fail.** Run `npx vitest run tests/engine`. Expected: FAIL with "Failed to resolve import".
 
-- [ ] **Step 4: Implement `rng.ts`.** Use mulberry32. `createRng` stores `seed >>> 0`. `random` advances `r.s` and returns `t / 2**32`. `shuffle` is Fisher–Yates on a copy.
+- [x] **Step 4: Implement `rng.ts`.** Use mulberry32. `createRng` stores `seed >>> 0`. `random` advances `r.s` and returns `t / 2**32`. `shuffle` is Fisher–Yates on a copy.
 
-- [ ] **Step 5: Implement `setup.ts`.** The format is `${S|M|L}${rivals}-${seed in base 36, upper case, padded to 6}`. A valid seed satisfies `0 <= seed < 36**6`. `decodeSetup` trims the code, upper-cases it, matches `/^([SML])([123])-([0-9A-Z]{6})$/` and returns null on any mismatch.
+- [x] **Step 5: Implement `setup.ts`.** The format is `${S|M|L}${rivals}-${seed in base 36, upper case, padded to 6}`. A valid seed satisfies `0 <= seed < 36**6`. `decodeSetup` trims the code, upper-cases it, matches `/^([SML])([123])-([0-9A-Z]{6})$/` and returns null on any mismatch.
 
-- [ ] **Step 6: Run the tests and confirm they pass.** Run `npx vitest run tests/engine && npx tsc --noEmit`. Expected: all PASS, no type errors.
+- [x] **Step 6: Run the tests and confirm they pass.** Run `npx vitest run tests/engine && npx tsc --noEmit`. Expected: all PASS, no type errors.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add package.json package-lock.json tsconfig.json src tests
@@ -339,7 +341,7 @@ export const EVENTS: EventDef[];   // exactly these 10:
 
 It also exports `STATION_NAMES = ['North Station', 'East Station', 'South Station', 'West Station']` and `EVENT_SPACE_NAME = 'City Hall'`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 // tests/engine/catalogue.test.ts
@@ -371,10 +373,10 @@ it('has enough distinct district names', () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and confirm it fails.** Run `npx vitest run tests/engine/catalogue.test.ts`. Expected: FAIL, import not resolved.
-- [ ] **Step 3: Create the five files** with the types and values above.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: shared types, tuning, building and event catalogues"`.
+- [x] **Step 2: Run the test and confirm it fails.** Run `npx vitest run tests/engine/catalogue.test.ts`. Expected: FAIL, import not resolved.
+- [x] **Step 3: Create the five files** with the types and values above.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: shared types, tuning, building and event catalogues"`.
 
 ---
 
@@ -416,7 +418,7 @@ Neighbours follow the spec:
 4. **Names.** District names are drawn from the zone's list (`mixed` for roads) without repeats. A lot is named `"<district> <n>"`, where n counts from 1 within its district. Stations take `STATION_NAMES` in id order, event spaces are called `City Hall`, and space 0 is `GO`.
 5. **Available buildings.** For each zone, shuffle its 4 buildings and keep the first 3.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/board.test.ts
@@ -499,10 +501,10 @@ describe('generateBoard', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/board.test.ts`. Expected: FAIL, import not resolved.
-- [ ] **Step 3: Implement `board.ts`** with the interfaces and rules above.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git commit -am "feat: board topology, walking and random generation"`, after `git add src tests`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/board.test.ts`. Expected: FAIL, import not resolved.
+- [x] **Step 3: Implement `board.ts`** with the interfaces and rules above.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git commit -am "feat: board topology, walking and random generation"`, after `git add src tests`.
 
 ---
 
@@ -558,7 +560,7 @@ Income per industrial building is `(income + incomePerCity amount × cityBuildin
 - Each split side's districts are [p0, p1, p2], [p3, p4, p5] and [p6, p7].
 - Names follow `"<district> <n>"`, using the first names in each list.
 
-- [ ] **Step 1: Write the failing tests.** Each test builds `const s = testState()`, sets things up with `give`, and checks `rentFor(s, id)` against the expected value.
+- [x] **Step 1: Write the failing tests.** Each test builds `const s = testState()`, sets things up with `give`, and checks `rentFor(s, id)` against the expected value.
 
 ```ts
 // tests/engine/rent.test.ts (cases; each row is its own `it`)
@@ -619,10 +621,10 @@ it('liquidation sells every level, then mortgages', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/rent.test.ts tests/engine/worth.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `testing.ts`, `rent.ts` and `worth.ts`** with the formulas above.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: rent, income, building cost and net worth"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/rent.test.ts tests/engine/worth.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `testing.ts`, `rent.ts` and `worth.ts`** with the formulas above.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: rent, income, building cost and net worth"`.
 
 ---
 
@@ -676,7 +678,7 @@ These rules are pinned:
 - **The log.** Every resolved step appends a `LogEntry` and the log is trimmed to the last 50 entries. The wording is free, but it must name the player and amounts, for example `"The Builder paid $40 rent to You."`.
 - **Actors.** In `roll`, `chooseSide`, `buy`, `manage` and `pay`, the actor is the current player. In `auction`, it is the first bidder without a bid. In `trade`, it is `offer.to`. Any other actor gets the reason `"not your turn"`. An action not allowed in the phase gets a reason that contains `"phase"`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/turn.test.ts
@@ -748,10 +750,10 @@ it('never mutates its input and stays JSON', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/turn.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement it.** Write `newGame`, `actorOf`, `isLegal`, `applyAction` (a clone followed by a switch on `a.type` that calls handlers), the movement, `afterLanding`, `nextTurn`, `queuePayment` and `settlePayments`, plus the `forceDice` and `place` helpers. Buy, decline and the rest return the reason `"phase"` until Task 6 adds them.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: new game, turn flow, movement, GO, doubles, events"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/turn.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement it.** Write `newGame`, `actorOf`, `isLegal`, `applyAction` (a clone followed by a switch on `a.type` that calls handlers), the movement, `afterLanding`, `nextTurn`, `queuePayment` and `settlePayments`, plus the `forceDice` and `place` helpers. Buy, decline and the rest return the reason `"phase"` until Task 6 adds them.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: new game, turn flow, movement, GO, doubles, events"`.
 
 ---
 
@@ -787,7 +789,7 @@ These rules are pinned. The reason keywords that the tests match on are given in
 - **`mortgage`** is legal in `roll`, `manage` or `pay`. It applies to an owned lot with no building, or a station; a lot with a building gets `"has a building"`. The player receives `floor(price × 0.5)`.
 - **`unmortgage`** is legal in `roll` or `manage`. With `mv = floor(price × 0.5)`, it costs `mv + Math.ceil(mv × unmortgageInterestPct / 100)`. Use integer arithmetic here, because `50 × 1.1` is `55.000…01` in floating point and would round up to 56.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/property.test.ts
@@ -865,10 +867,10 @@ it('mortgages and lifts with 10% interest', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/property.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `property.ts`** and wire the actions into `game.ts`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: buying, sealed auctions, building, selling, mortgages"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/property.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `property.ts`** and wire the actions into `game.ts`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: buying, sealed auctions, building, selling, mortgages"`.
 
 ---
 
