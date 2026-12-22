@@ -6,7 +6,7 @@ import { TUNING } from './tuning';
 import { HUMAN_NAME, RIVAL_NAMES } from './names';
 import { createRng, pick, randInt, shuffle } from './rng';
 import { generateBoard, splitEntered, walk } from './board';
-import { rentFor, turnIncome } from './rent';
+import { passingFee, rentFor, turnIncome } from './rent';
 import { liquidationValue, netWorth } from './worth';
 import { addLog } from './log';
 import { queuePayment, settlePayments } from './payments';
@@ -151,13 +151,10 @@ function move(d: GameState, side: Side | null): void {
 }
 
 function queuePassingFee(d: GameState, spaceId: number): void {
-  const { owner, building, level } = d.holdings[spaceId]!;
-  if (owner === null || owner === d.current || building === null || d.players[owner]!.bankrupt) return;
-  const { name, effects } = BUILDINGS[building];
-  for (const effect of effects) {
-    if (effect.kind !== 'passingFee') continue;
-    queuePayment(d, { from: d.current, to: owner, amount: effect.amount * level, reason: `${name.toLowerCase()} fee` });
-  }
+  const amount = passingFee(d, d.current, spaceId);
+  if (amount === 0) return;
+  const { owner, building } = d.holdings[spaceId]!;
+  queuePayment(d, { from: d.current, to: owner, amount, reason: `${BUILDINGS[building!].name.toLowerCase()} fee` });
 }
 
 function land(d: GameState, spaceId: number): void {

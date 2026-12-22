@@ -102,6 +102,17 @@ export function rentFor(s: GameState, spaceId: number): number {
   return s.board.spaces[spaceId]!.kind === 'station' ? stationRent(s, spaceId) : lotRent(s, spaceId).total;
 }
 
+/** What the player owes for passing the space without stopping. */
+export function passingFee(s: GameState, p: PlayerId, spaceId: number): number {
+  const { owner, level } = s.holdings[spaceId]!;
+  if (owner === null || owner === p || s.players[owner]!.bankrupt) return 0;
+  let total = 0;
+  for (const effect of buildingAt(s, spaceId)?.effects ?? []) {
+    if (effect.kind === 'passingFee') total += effect.amount * level;
+  }
+  return total;
+}
+
 export function turnIncome(s: GameState, p: PlayerId): number {
   const mult = activeEvent(s)?.incomeMult ?? 1;
   let total = 0;
