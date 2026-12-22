@@ -95,3 +95,9 @@ describe('playGame', () => {
     expect(playGame(setup, seats, { maxRounds: 40 })).toMatchObject(expected);
   }, 60_000);
 });
+
+describe('playGame seat count', () => {
+  it('refuses seats that do not match the setup', () => {
+    expect(() => playGame({ seed: 1, rivals: 2, length: 'short' }, seats)).toThrow(/seats/);
+  });
+});

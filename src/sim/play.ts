@@ -29,6 +29,8 @@ function leaderOf(s: GameState): PlayerId {
 }
 
 export function playGame(setup: GameSetup, seats: SeatSpec[], opts?: { maxRounds?: number }): GameRecord {
+  // The setup code records only the rival count, so it must match the seats.
+  if (seats.length !== setup.rivals + 1) throw new Error(`${seats.length} seats for ${setup.rivals} rivals`);
   const maxRounds = opts?.maxRounds ?? 200;
   const setupCode = encodeSetup(setup);
   const weights = seats.map(({ style, onlyZone }) =>
