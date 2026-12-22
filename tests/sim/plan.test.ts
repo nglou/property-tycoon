@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { generateBoard } from '../../src/engine/board';
+import { createRng } from '../../src/engine/rng';
 import { parseArgs, planGames } from '../../src/sim/plan';
 
 const count = <T>(items: T[], item: T): number => items.filter(i => i === item).length;
@@ -19,6 +21,13 @@ describe('parseArgs', () => {
     ['--json'], ['--json', '--games'], ['--seed-start', '2176782336'], ['--seed-start', '2176700000'],
   ])('rejects %j %j', (...argv) => {
     expect(() => parseArgs(argv.filter(a => a !== undefined))).toThrow();
+  });
+});
+
+describe('parseArgs worker limit', () => {
+  it('allows as many workers as there are logical processors, and no more', () => {
+    expect(parseArgs(['--workers', '16'], 16).workers).toBe(16);
+    expect(() => parseArgs(['--workers', '17'], 16)).toThrow(/at most 16/);
   });
 });
 
@@ -49,6 +58,21 @@ describe('planGames', () => {
     const extras = new Set(main.map(j => j.seats.map(s => s.style).find((style, _, all) => count(all, style) === 2)));
     expect(extras.size).toBe(3);
     expect(new Set(main.map(j => j.seats[0]!.style)).size).toBe(3);
+  });
+
+  it('keeps seat 0 independent of the board its seed generates', () => {
+    const byLayout: Record<string, string[]> = {};
+    for (const { setup, seats } of planGames({ games: 2000, zoneGames: 0, length: 'medium', seedStart: 1 })) {
+      const { A, B } = generateBoard(createRng(setup.seed)).splitZones[1];
+      (byLayout[`${A}/${B}`] ??= []).push(seats[0]!.style);
+    }
+    expect(Object.keys(byLayout)).toHaveLength(8);
+    // About 250 seeds a layout: a fair third has a standard deviation of 0.03.
+    for (const styles of Object.values(byLayout)) {
+      for (const style of ['hoarder', 'builder', 'trader']) {
+        expect(Math.abs(count(styles, style) / styles.length - 1 / 3)).toBeLessThan(0.12);
+      }
+    }
   });
 
   it('gives the same seed the same seats', () => {

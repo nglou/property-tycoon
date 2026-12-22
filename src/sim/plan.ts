@@ -26,7 +26,7 @@ function wholeNumber(flag: string, text: string, min: number): number {
   return n;
 }
 
-export function parseArgs(argv: string[]): SimOptions {
+export function parseArgs(argv: string[], maxWorkers = Infinity): SimOptions {
   const options: SimOptions = { games: 2000, zoneGames: 500, length: 'medium', seedStart: 1 };
   for (let i = 0; i < argv.length; i += 2) {
     const flag = argv[i]!;
@@ -39,7 +39,10 @@ export function parseArgs(argv: string[]): SimOptions {
       case '--games': options.games = wholeNumber(flag, text(), 1); break;
       case '--zone-games': options.zoneGames = wholeNumber(flag, text(), 0); break;
       case '--seed-start': options.seedStart = wholeNumber(flag, text(), 0); break;
-      case '--workers': options.workers = wholeNumber(flag, text(), 1); break;
+      case '--workers':
+        options.workers = wholeNumber(flag, text(), 1);
+        if (options.workers > maxWorkers) throw new Error(`--workers can be at most ${maxWorkers}, the number of logical processors`);
+        break;
       case '--json': options.json = text(); break;
       case '--length':
         if (!LENGTHS.includes(text())) throw new Error(`--length needs one of ${LENGTHS.join(', ')}, not "${value}"`);
@@ -56,7 +59,8 @@ export function parseArgs(argv: string[]): SimOptions {
 
 /** The three styles and one more, in an order that depends only on the seed. */
 function mainSeats(seed: number): SeatSpec[] {
-  const rng = createRng(seed);
+  // Not createRng(seed): that is the game's own stream, so the seats would follow the board's zone layout.
+  const rng = createRng((seed ^ 0x9e3779b9) >>> 0);
   const extra = pick(rng, STYLES);
   return shuffle(rng, [...STYLES, extra]).map(style => ({ style }));
 }

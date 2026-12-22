@@ -48,6 +48,18 @@ describe('sim command', () => {
     expect(r.stderr).toContain('--gmaes');
   }, 60_000);
 
+  it('refuses more workers than there are processors', async () => {
+    const r = await run(['--games', '1', '--zone-games', '0', '--workers', '100000']);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain('at most');
+  }, 60_000);
+
+  it('rejects a --json directory it cannot create before playing any game', async () => {
+    const r = await run(['--games', '1', '--zone-games', '0', '--length', 'short', '--json', 'package.json/x.json']);
+    expect(r.code).toBe(2);
+    expect(r.stderr).not.toContain('playing');
+  }, 60_000);
+
   it('has a worker report a game that throws, naming its setup', async () => {
     const worker = fork(resolve('src/sim/worker.ts'), [], { execArgv: ['--import', 'tsx'] });
     try {

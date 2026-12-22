@@ -69,7 +69,12 @@ function playAll(jobs: Job[], workers: number): Promise<GameRecord[]> {
       next();
     };
 
-    for (let i = 0; i < Math.min(workers, jobs.length); i++) start();
+    try {
+      for (let i = 0; i < Math.min(workers, jobs.length); i++) start();
+    } catch (error) {
+      // fork can throw at once; the workers already started must not play on.
+      fail(`could not start a worker: ${error instanceof Error ? error.message : String(error)}`);
+    }
   });
 }
 
@@ -82,8 +87,11 @@ function table(checks: Check[]): string {
 
 async function main(): Promise<void> {
   const started = Date.now();
-  const options = parseArgs(process.argv.slice(2));
-  const workers = options.workers ?? Math.max(1, Math.floor(availableParallelism() / 2));
+  const processors = availableParallelism();
+  const options = parseArgs(process.argv.slice(2), processors);
+  // Made before any game is played, so a bad path doesn't waste the run.
+  if (options.json !== undefined) mkdirSync(dirname(options.json), { recursive: true });
+  const workers = options.workers ?? Math.max(1, Math.floor(processors / 2));
   const jobs = planGames(options);
   console.error(`playing ${jobs.length} games with up to ${workers} workers`);
   const records = await playAll(jobs, workers);
@@ -105,7 +113,6 @@ async function main(): Promise<void> {
 
   if (options.json !== undefined) {
     const { games, zoneGames, length, seedStart } = options;
-    mkdirSync(dirname(options.json), { recursive: true });
     writeFileSync(options.json, JSON.stringify({ options: { games, zoneGames, length, seedStart }, main: summary, zones, checks }, null, 2) + '\n');
   }
   process.exitCode = checks.every(c => c.pass) ? 0 : 1;
