@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** Tasks 1–8 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine is complete. Next is Task 9 (rival view, styles and valuation).
+**Status (22 Dec 2026):** Tasks 1–9 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine is complete. Next is Task 10 (rival decisions).
 
 ## Global Constraints
 
@@ -1088,7 +1088,7 @@ These are the valuation rules, the same for every style:
   - plus `setBonus × whole districts`, `nearSetBonus × near districts` and `splitBonus × split pairs`;
   - minus `riskPenalty × max(0, reserve − cash)`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/ai/value.test.ts
@@ -1122,10 +1122,10 @@ it('tryAction returns null for illegal actions', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai`. Expected: FAIL.
-- [ ] **Step 3: Implement `view.ts`, `styles.ts` and `value.ts`.**
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival view, style weights and shared valuation"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai`. Expected: FAIL.
+- [x] **Step 3: Implement `view.ts`, `styles.ts` and `value.ts`.**
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival view, style weights and shared valuation"`.
 
 ---
 
