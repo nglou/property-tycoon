@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** Tasks 1–6 of 15 are done and reviewed on branch `plan-1-engine`. Next is Task 7 (debt, bankruptcy and winning).
+**Status (22 Dec 2026):** Tasks 1–7 of 15 are done and reviewed on branch `plan-1-engine`. Next is Task 8 (trading).
 
 ## Global Constraints
 
@@ -900,7 +900,7 @@ These rules are pinned:
   - **`endTurn`** runs `checkWin` before `nextTurn`. If any player who isn't bankrupt has a net worth at or above the target, the winner is the one with the highest net worth (a tie goes to the current player, then seat order from the current player) and the reason is `target`.
 - **After `over`,** every action has the reason `"game over"` and `actorOf` returns null.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/endgame.test.ts
@@ -953,10 +953,10 @@ it('rounds still advance when the starting player is bankrupt', () => {
 
 The bankruptcy scenario moves from space 5 with a 6 on side B, so the path is 6, 7, 16, 17, 18, 19. It passes the food court on 17 (level 2, so the fee is $20) and lands on the condo on 19 (rent $60). The player has $15 and holds nothing, so the $20 fee fails first and the condo's owner receives nothing.
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/endgame.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement it** in `payments.ts` and `game.ts`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: debt, bankruptcy and win conditions"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/endgame.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement it** in `payments.ts` and `game.ts`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: debt, bankruptcy and win conditions"`.
 
 ---
 
