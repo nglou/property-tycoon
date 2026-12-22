@@ -29,10 +29,10 @@ it('has nothing to decide once the game is over', () => {
   expect(() => d(s, 1, 'trader')).toThrow('game is over');
 });
 
-it('rejects trades for now', () => {
+it('answers a trade', () => {
   const offer = { from: 0, to: 1, giveCash: 500, giveSpaces: [], getCash: 0, getSpaces: [] };
   const s = testState(); s.phase = { kind: 'trade', offer, resume: { kind: 'manage' } };
-  expect(d(s, 1, 'trader')).toEqual({ type: 'respondTrade', accept: false, reason: 'Not now.' });
+  expect(d(s, 1, 'trader')).toEqual({ type: 'respondTrade', accept: true, reason: 'Deal.' });
 });
 
 it('always returns a legal action', () => {

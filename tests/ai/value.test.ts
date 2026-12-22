@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Weights } from '../../src/ai/styles';
 import { NEUTRAL_WEIGHTS, STYLE_WEIGHTS, weightsFor } from '../../src/ai/styles';
-import { expectedIncomePerRound, landingChance, score, tryAction } from '../../src/ai/value';
+import { expectedIncomePerRound, landingChance, rentsAfterMoving, rentsOf, score, tryAction } from '../../src/ai/value';
 import { viewFor } from '../../src/ai/view';
 import { actorOf, applyAction, isLegal } from '../../src/engine/game';
 import { forceDice, give, setEvent, testState } from '../../src/engine/testing';
@@ -163,6 +163,21 @@ describe('score', () => {
     const s = testState(); give(s, 2, 13, 'condo', 3); s.players[1]!.cash = 100;
     const rich = structuredClone(s); rich.players[1]!.cash = 1000;
     expect(score(rich, 1, STYLE_WEIGHTS.trader) - score(s, 1, STYLE_WEIGHTS.trader)).toBeGreaterThan(900);
+  });
+});
+
+describe('rentsAfterMoving', () => {
+  it.each([
+    ['a lot that completes a district', [10], 1], ['a lot that breaks one up', [16], 2],
+    ['a station', [25], 1], ['a lot and a station', [10, 25], 1],
+  ] as const)('matches working every rent out again: %s', (_, moved, to) => {
+    const s = testState(); setEvent(s, 'housingBoom');
+    for (const id of [8, 9, 16, 17, 18, 2, 5]) give(s, 1, id);
+    give(s, 2, 10); give(s, 2, 25); give(s, 2, 29); give(s, 3, 11, 'park', 2);
+    const after = structuredClone(s); for (const id of moved) after.holdings[id]!.owner = to;
+    const rents = rentsAfterMoving(after, rentsOf(s), [...moved]);
+    expect(rents).toEqual(rentsOf(after));
+    expect(rents).not.toEqual(rentsOf(s));
   });
 });
 

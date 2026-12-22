@@ -29,12 +29,17 @@ function termsReason(s: GameState, o: TradeOffer): string | null {
   return spaces.length === 0 && o.giveCash === 0 && o.getCash === 0 ? 'empty' : null;
 }
 
+/** A rival may make each other player one offer per lap. */
+export function offerLimitReached(s: GameState, from: PlayerId, to: PlayerId): boolean {
+  const { style, lap, lastOfferLap } = s.players[from]!;
+  return style !== null && lastOfferLap[to] === lap;
+}
+
 /** Null when the offer may be proposed, otherwise the reason. */
 export function validateOffer(s: GameState, o: TradeOffer): string | null {
   const reason = termsReason(s, o);
   if (reason !== null) return reason;
-  const { style, lap, lastOfferLap } = s.players[o.from]!;
-  return style !== null && lastOfferLap[o.to] === lap ? 'limit' : null;
+  return offerLimitReached(s, o.from, o.to) ? 'limit' : null;
 }
 
 /** Null when legal, otherwise the reason. The caller has already checked that it is the actor's turn. */

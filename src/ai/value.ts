@@ -5,6 +5,39 @@ import { applyAction, isLegal } from '../engine/game';
 import { rentFor, turnIncome } from '../engine/rent';
 import { netWorth } from '../engine/worth';
 
+/** Score differences smaller than this are rounding noise, and count as ties. */
+export const NOISE = 1e-6;
+
+/** Whether the weights' zone focus lets the player go after the space. */
+export const allowsSpace = (v: GameState, w: Weights, spaceId: number): boolean =>
+  w.onlyZone === undefined || v.board.spaces[spaceId]!.zone === w.onlyZone;
+
+/** What each space charges, by space id: now, and with no event running. */
+export interface Rents { now: number[]; calm: number[] }
+
+/** Events pass, so long-term income ignores them. */
+const withoutEvent = (v: GameState): GameState => ({ ...v, event: null });
+
+export function rentsOf(v: GameState): Rents {
+  const charges = (s: GameState): number[] => s.holdings.map((_, spaceId) => rentFor(s, spaceId));
+  const now = charges(v);
+  return { now, calm: v.event === null ? now : charges(withoutEvent(v)) };
+}
+
+/** `rentsOf(after)`, given the rents before unbuilt spaces changed hands: only their districts, or the stations, charge anew. */
+export function rentsAfterMoving(after: GameState, before: Rents, moved: number[]): Rents {
+  const { spaces } = after.board;
+  const affected = spaces.filter(({ kind, districtId }) =>
+    moved.some(id => spaces[id]!.kind === kind && spaces[id]!.districtId === districtId));
+  const recharge = (s: GameState, rents: number[]): number[] => {
+    const out = [...rents];
+    for (const { id } of affected) out[id] = rentFor(s, id);
+    return out;
+  };
+  const now = recharge(after, before.now);
+  return { now, calm: after.event === null ? now : recharge(withoutEvent(after), before.calm) };
+}
+
 /** Chance that one opponent lands on the space in one turn: half as likely on a split side, as they take only one. */
 export function landingChance(spaceId: number): number {
   return segmentOf(spaceId).segment.startsWith('road') ? 1 / 28 : 1 / 56;
@@ -12,12 +45,11 @@ export function landingChance(spaceId: number): number {
 
 const activePlayers = (v: GameState): PlayerId[] => v.players.filter(player => !player.bankrupt).map(player => player.id);
 
-export function expectedIncomePerRound(v: GameState, p: PlayerId): number {
-  const calm: GameState = { ...v, event: null }; // events pass, so long-term income ignores them
+export function expectedIncomePerRound(v: GameState, p: PlayerId, rents: Rents = rentsOf(v)): number {
   const opponents = activePlayers(v).filter(id => id !== p).length;
-  let total = turnIncome(calm, p);
-  calm.holdings.forEach((holding, spaceId) => {
-    if (holding.owner === p) total += rentFor(calm, spaceId) * landingChance(spaceId) * opponents;
+  let total = turnIncome(withoutEvent(v), p);
+  v.holdings.forEach((holding, spaceId) => {
+    if (holding.owner === p) total += rents.calm[spaceId]! * landingChance(spaceId) * opponents;
   });
   return total;
 }
@@ -39,7 +71,7 @@ function districtBonus(v: GameState, p: PlayerId, w: Weights): number {
 }
 
 /** Positions held on both sides of a split: side A starts at 8 and 32, and side B is 8 spaces later. */
-function splitPairs(v: GameState, p: PlayerId): number {
+export function splitPairs(v: GameState, p: PlayerId): number {
   let pairs = 0;
   for (const start of [8, 32]) {
     for (let id = start; id < start + 8; id++) {
@@ -49,22 +81,23 @@ function splitPairs(v: GameState, p: PlayerId): number {
   return pairs;
 }
 
-/** Cash short of what the dearest opponent space would charge, scaled by the style's caution. */
-function shortfall(v: GameState, p: PlayerId, w: Weights): number {
+/** Cash to keep in hand: what the dearest opponent space would charge, scaled by the style's caution. */
+export function reserveFor(v: GameState, p: PlayerId, w: Weights, rents: Rents = rentsOf(v)): number {
   let dearest = 0;
   v.holdings.forEach(({ owner }, spaceId) => {
-    if (owner !== null && owner !== p) dearest = Math.max(dearest, rentFor(v, spaceId));
+    if (owner !== null && owner !== p) dearest = Math.max(dearest, rents.now[spaceId]!);
   });
-  return Math.max(0, w.reserveMult * dearest - v.players[p]!.cash);
+  return w.reserveMult * dearest;
 }
 
-/** How good the position is for the player, in dollars. */
-export function score(v: GameState, p: PlayerId, w: Weights): number {
+/** How good the position is for the player, in dollars. Pass `rents` to save working them out again. */
+export function score(v: GameState, p: PlayerId, w: Weights, rents: Rents = rentsOf(v)): number {
+  const shortfall = Math.max(0, reserveFor(v, p, w, rents) - v.players[p]!.cash);
   return netWorth(v, p)
-    + horizonFor(v, w) * expectedIncomePerRound(v, p)
+    + horizonFor(v, w) * expectedIncomePerRound(v, p, rents)
     + districtBonus(v, p, w)
     + w.splitBonus * splitPairs(v, p)
-    - w.riskPenalty * shortfall(v, p, w);
+    - w.riskPenalty * shortfall;
 }
 
 /** The state after the action, or null when it isn't legal. */

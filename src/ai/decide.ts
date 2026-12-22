@@ -5,12 +5,10 @@ import { walk } from '../engine/board';
 import { passingFee, rentFor } from '../engine/rent';
 import { TUNING } from '../engine/tuning';
 import { liquidationValue } from '../engine/worth';
-import { score, tryAction } from './value';
+import { evaluateOffer, findOffer } from './trade';
+import { NOISE, allowsSpace, score, tryAction } from './value';
 
 type PhaseOf<K extends Phase['kind']> = Extract<Phase, { kind: K }>;
-
-/** Differences smaller than this are rounding noise, and count as ties. */
-const NOISE = 1e-6;
 
 /** A legal action for the player the view is waiting for. */
 export function decide(v: GameState, p: PlayerId, w: Weights): Action {
@@ -22,13 +20,10 @@ export function decide(v: GameState, p: PlayerId, w: Weights): Action {
     case 'auction': return { type: 'bid', amount: bidFor(v, p, w, phase.spaceId) };
     case 'pay': return payOrRaiseCash(v, p, w);
     case 'manage': return manage(v, p, w);
-    case 'trade': return { type: 'respondTrade', accept: false, reason: 'Not now.' }; // Task 11 answers offers here
+    case 'trade': return { type: 'respondTrade', ...evaluateOffer(v, p, phase.offer, w) };
     case 'over': throw new Error('nothing to decide: the game is over');
   }
 }
-
-const allowsSpace = (v: GameState, w: Weights, spaceId: number): boolean =>
-  w.onlyZone === undefined || v.board.spaces[spaceId]!.zone === w.onlyZone;
 
 /** The gain over the `before` score from owning the space at the given price. Never applied as an action, as a bid could settle the auction. */
 function gainFromOwning(v: GameState, p: PlayerId, w: Weights, before: number, spaceId: number, price: number): number {
@@ -116,7 +111,9 @@ function payOrRaiseCash(v: GameState, p: PlayerId, w: Weights): Action {
 }
 
 function manage(v: GameState, p: PlayerId, w: Weights): Action {
-  // Task 11's trade step goes here, ahead of building.
+  const offer = findOffer(v, p, w);
+  if (offer !== null) return { type: 'proposeTrade', offer };
+
   const before = score(v, p, w);
   const gain = (after: GameState): number => score(after, p, w) - before;
   const owned = ownedSpaces(v, p);
