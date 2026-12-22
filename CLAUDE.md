@@ -8,7 +8,7 @@
 - `src/engine` and `src/ai` use no DOM or Node APIs, so that they can run in a browser; in `src/sim` only `cli.ts` and `worker.ts` use Node's.
 - Balance numbers live only in `src/engine/tuning.ts`, `src/engine/buildings.ts`, `src/engine/events.ts` and `src/ai/styles.ts`.
 - After changing balance numbers or how rivals decide (`src/ai`), re-run `npm run sim`, confirm the result on hold-out seeds, and update the balance report in `docs/balance/`.
-- Start hold-out seeds (`--seed-start`) well away from every start already used, which are 1, 1,000,000 and 2,000,000 so far, because a run also uses the seeds from 100,000 above its start.
+- Start hold-out seeds (`--seed-start`) well away from every start already used, which are 1, 1,000,000, 2,000,000 and 3,000,000 so far, because a run also uses the seeds from 100,000 above its start.
 - Use original names and wording only, with nothing from Monopoly's branding.
 - Node 18 is the target, so keep `vitest@^2` and `typescript@^5`; Vite 7 and Vitest 4 need Node 20.
 - Work test first.

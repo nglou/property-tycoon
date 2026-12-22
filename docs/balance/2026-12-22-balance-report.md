@@ -4,6 +4,8 @@
 
 This was the second full attempt. The first passed on the usual games but failed on its own second set: an industrial-focused player won 44.4%, over the 40% limit. Making the Hoarder and Builder choosier fixed that, and both sets were then run again, the second one with new games.
 
+**Checked again after a later fix.** Rivals now also refuse trades that raise the net worth of a player who is close to the target. A third full run, on new games starting at seed 3,000,000, passed all 41 checks with that fix in place. Closest results: Skyscrapers 17.8% of buildings, the halfway leader winning 66.8% and Factories 16.5% of buildings. Average length was 39.2 rounds, with no timeouts. The run took 339 s with 12 workers. The figures below are from the first two sets.
+
 ## What to know
 
 - **The closest results**, by distance to the limit and with both sets shown: Skyscrapers at 17.9% and 18.7% of all buildings (limit 20%), the halfway leader winning 67.1% both times (limit 70%), and Factories at 16.0% and 16.5% of buildings (limit 20%). Then come the Hoarder's win share at 36.3% and 34.2% (limit 42%), the Trader's at 31.0% and 31.1% (at least 25%), Shopping malls at 13.7% of buildings both times (limit 20%), and the industrial-focused player at 32.8% and 30.8% (limit 40%). In short games Skyscrapers reached 19.4%.
