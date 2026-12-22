@@ -9,6 +9,7 @@ import { generateBoard, splitEntered, walk } from './board';
 import { rentFor, turnIncome } from './rent';
 import { addLog } from './log';
 import { queuePayment, settlePayments } from './payments';
+import { bid, build, buy, decline, mortgage, propertyReason, sell, unmortgage } from './property';
 
 export class IllegalAction extends Error {
   override name = 'IllegalAction';
@@ -65,6 +66,13 @@ export function isLegal(s: GameState, actor: PlayerId, a: Action): string | null
     case 'roll': return s.phase.kind === 'roll' ? null : wrongPhase;
     case 'chooseSide': return s.phase.kind === 'chooseSide' ? null : wrongPhase;
     case 'endTurn': return s.phase.kind === 'manage' ? null : wrongPhase;
+    case 'buy':
+    case 'decline':
+    case 'bid':
+    case 'build':
+    case 'sell':
+    case 'mortgage':
+    case 'unmortgage': return propertyReason(s, actor, a);
     default: return wrongPhase;
   }
 }
@@ -78,6 +86,14 @@ export function applyAction(s: GameState, actor: PlayerId, a: Action): GameState
     case 'roll': roll(d); break;
     case 'chooseSide': move(d, a.side); break;
     case 'endTurn': endTurn(d); break;
+    case 'buy': buy(d, actor); afterLanding(d); break;
+    case 'decline': decline(d); break;
+    case 'bid': if (bid(d, actor, a.amount)) afterLanding(d); break;
+    case 'build': build(d, actor, a.spaceId, a.building); break;
+    case 'sell': sell(d, actor, a.spaceId); break;
+    case 'mortgage': mortgage(d, actor, a.spaceId); break;
+    case 'unmortgage': unmortgage(d, actor, a.spaceId); break;
+    default: throw new Error(`no handler for action ${a.type}`);
   }
   return d;
 }
