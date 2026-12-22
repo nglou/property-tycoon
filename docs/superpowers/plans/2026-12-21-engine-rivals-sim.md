@@ -1067,7 +1067,7 @@ export interface Weights {
   envy: number;         // weight on a trade partner's gain
   proposeEvery: 'lap' | 'setOnly';
   tradeMargin: number;  // minimum own gain to propose or accept
-  onlyZone?: Zone;      // zone-focus test bot: buys and bids only on lots of this zone
+  onlyZone?: Zone;      // zone-focus test bot: never takes a lot of the other three zones
 }
 ```
 
@@ -1144,7 +1144,7 @@ it('tryAction returns null for illegal actions', () => {
 The rules for each phase are below. "Gain" means `score(after) − score(before)` with the rival's own weights.
 - **`roll`:** roll.
 - **`chooseSide`:** for each side, work out `−(passing fees + rent on landing)`. Add `max(0, buy gain at list price)` when the landing space is unowned and affordable. Pick the higher total, with a tie going to A.
-- **`buy`:** buy if the gain is above `buyMargin` and `onlyZone` allows the lot. Otherwise decline. `onlyZone` blocks stations and every lot outside its zone.
+- **`buy`:** buy if the gain is above `buyMargin` and `onlyZone` allows the lot. Otherwise decline. `onlyZone` blocks the lots of the other three zones; stations and mixed lots stay allowed, or the test bot goes bankrupt and its check proves nothing.
 - **`auction`:**
   1. Take `value` as the gain from owning the space at a price of 0.
   2. The ceiling is `floor(min(value × bidShade, cash) / 10) × 10`. The bid is the highest $10 step at or below it whose gain at that price is above `buyMargin`, so a rival never bids money it would not safely spend (changed during Task 10).
@@ -1239,7 +1239,7 @@ These rules are pinned. `them` is the other side of the offer.
   - Keep the candidates where `Δme > tradeMargin` and `evaluateOffer(v, them, o, weightsFor(v, them)).accept` holds. Return the one with the greatest Δme, with the cheapest cash winning a tie.
   - Skip any candidate where `them` has a net worth of at least 80% of the target and Δthem > 0, so rivals don't offer what they would refuse.
   - Swap cash is positive when the proposer pays. The reserve rule covers every offer where the proposer pays, judged before the trade.
-  - With `onlyZone` set, never ask for a space outside that zone.
+  - With `onlyZone` set, never ask for a space it blocks (see Task 10).
   - Return null if there are none.
 - **Where it runs.** In `decide`'s `manage` step, a non-null `findOffer` result is proposed before any build. The per-lap limit stops it repeating, because `findOffer` skips targets already offered to this lap.
 
