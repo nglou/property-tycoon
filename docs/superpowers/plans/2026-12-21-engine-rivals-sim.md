@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** Tasks 1–11 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. Next is Task 12 (whole-game driver).
+**Status (22 Dec 2026):** Tasks 1–12 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. Next is Task 13 (balance metrics and `npm run sim`).
 
 ## Global Constraints
 
@@ -1321,7 +1321,7 @@ The driver works like this:
 4. Stop at `over`, or when `round > maxRounds` (reason `timeout`, winner null).
 5. If more than 500 actions happen inside one turn, throw `Error('stuck: ' + setupCode)`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/sim/play.test.ts
@@ -1343,13 +1343,13 @@ it('records builds and the halfway leader', () => {
 }, 60_000);
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/sim/play.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `play.ts`.**
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run tests/sim/play.test.ts`. Expected: PASS.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/sim/play.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `play.ts`.**
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run tests/sim/play.test.ts`. Expected: PASS.
   - An `IllegalAction` thrown from `applyAction` is a rival bug. Fix it in `decide`, never by loosening `isLegal`.
   - A `stuck` error points to a rival repeating an action. Look first at trades and at mortgage/unmortgage loops.
   - If one game takes longer than 3 seconds, profile `score`. Cloning the view for each candidate is the likely cost, so cut the candidate set before optimising the cloning.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: whole-game driver for rival-only games"`.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: whole-game driver for rival-only games"`.
 
 ---
 
