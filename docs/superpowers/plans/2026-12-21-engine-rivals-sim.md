@@ -10,12 +10,12 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** Tasks 1–12 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. Next is Task 13 (balance metrics and `npm run sim`).
+**Status (22 Dec 2026):** Tasks 1–13 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. Next is Task 14 (tuning the numbers).
 
 ## Global Constraints
 
 - Node 18 is installed, so pin `typescript@^5.6`, `vitest@^2.1` and `tsx@^4.19`. Vite 7, Vitest 3 and later need Node 20 and must not be used.
-- `src/engine` and `src/ai` use no DOM APIs and no Node APIs. Only `src/sim/cli.ts` may import Node modules.
+- `src/engine` and `src/ai` use no DOM APIs and no Node APIs. Only `src/sim/cli.ts` and `src/sim/worker.ts` may import Node modules.
 - All randomness goes through `src/engine/rng.ts`. `Math.random` must not appear anywhere under `src/`.
 - `GameState` is plain JSON: `JSON.parse(JSON.stringify(s))` deep-equals `s`. It holds no classes, Maps, Sets or functions.
 - Engine functions never mutate their inputs. `applyAction` takes one `structuredClone` and the handlers mutate that draft.
@@ -75,7 +75,9 @@ src/ai/
 src/sim/
   play.ts       playGame: one AI-only game -> GameRecord
   metrics.ts    summarize records, balance checks
-  cli.ts        npm run sim
+  plan.ts       command arguments; seeds and seats for every game
+  worker.ts     child process that plays games for cli.ts
+  cli.ts        npm run sim: plays games in parallel, prints the checks
 tests/ mirrors src/
 docs/balance/   simulator reports (Task 14)
 ```
@@ -1356,7 +1358,7 @@ it('records builds and the halfway leader', () => {
 ### Task 13: Balance metrics and the `npm run sim` command
 
 **Files:**
-- Create: `src/sim/metrics.ts`, `src/sim/cli.ts`
+- Create: `src/sim/metrics.ts`, `src/sim/plan.ts`, `src/sim/worker.ts`, `src/sim/cli.ts`
 - Test: `tests/sim/metrics.test.ts`
 
 **Interfaces:**
@@ -1383,11 +1385,13 @@ Check names are `style share: <style>`, `building usage: <id>`, `building share:
 - `timeouts / games` is below 0.02.
 
 The command is `npm run sim -- --games 2000 --zone-games 500 --length medium --seed-start 1 [--json sim-results/<name>.json]`.
-- **Main games.** Game i uses seed `seed-start + i`. Its seats are the three styles plus one more style, chosen from `createRng(seed)` and placed in a shuffled order.
+- **Main games.** Game i uses seed `seed-start + i`. Its seats are the three styles plus one more style, chosen and shuffled with a random stream derived from the seed but separate from the game's own, so that seating doesn't depend on the board.
 - **Zone games.** For each zone, play `zone-games` games with seat 0 as `{ style: 'builder', onlyZone: zone }` and the other three seats one of each style. The seeds are `seed-start + 100000 + i`.
-- **Output.** Print a table of every check with its value, limit and PASS or FAIL, then the average rounds and the total time taken. If `--json` is given, write the summaries and checks there. Exit with code 1 if any check fails.
+- **Output.** Print a table of every check with its value, limit and PASS or FAIL, then the average rounds and the total time taken. If `--json` is given, write the summaries and checks there. Exit with code 1 if any check fails, and 2 on an error or bad argument.
+- **Parallel games.** Games run in child processes, by default on half the logical processors (`--workers N` overrides). Results don't depend on the number of workers.
+- **No data.** A rate with nothing to divide by fails its check. `--zone-games 0` leaves the zone checks out and says so.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/sim/metrics.test.ts
@@ -1421,11 +1425,11 @@ it('flags each failing check', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/sim/metrics.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `metrics.ts` and `cli.ts`.** Parse the arguments by hand with `process.argv`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Smoke-run the command.** Run `npm run sim -- --games 40 --zone-games 10`. Expected: the table prints and the process exits 0 or 1. Failing checks are fine at this stage.
-- [ ] **Step 6: Commit** with `git add src tests && git commit -m "feat: balance metrics and sim command"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/sim/metrics.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `metrics.ts` and `cli.ts`.** Parse the arguments by hand with `process.argv`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Smoke-run the command.** Run `npm run sim -- --games 40 --zone-games 10`. Expected: the table prints and the process exits 0 or 1. Failing checks are fine at this stage.
+- [x] **Step 6: Commit** with `git add src tests && git commit -m "feat: balance metrics and sim command"`.
 
 ---
 
