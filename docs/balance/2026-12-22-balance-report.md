@@ -11,7 +11,7 @@ This was the second full attempt. The first passed on the usual games but failed
 - **Stations are weak on their own.** Each costs $200 and charges $15 if you own one, or $120 if you own all four.
 - **The Builder has become very choosy.** It buys 25% of the lots and stations it lands on and can afford at list price, down from 44%.
 - **Long games fall outside the halfway-leader limit.** The checks apply only to medium games, but in long games the halfway leader won 74.0%. That is worth revisiting when the game lengths are settled.
-- **Two rules in the design document now have different amounts:** GO pays $400, not $200, and station rent is $15 to $120, not $25 to $200. The document calls its amounts starting values, but its text hasn't been updated.
+- **The design document has been updated to match:** GO pays $400, not $200, station rent is $15 to $120, not $25 to $200, and the Skyscraper has the highest *basic* rent. The owner accepted the tuned numbers on 22 December 2026.
 - **The Factory's income is less "large" than it was:** $7 a level, against $5 for a Workshop. It is still the highest fixed income, but a Warehouse earns more once the city has five or more mall buildings.
 - **Business parks and food courts are still niche.** They pass, being used in 22% to 27% of the games where they are available, but each is under 1% of all buildings.
 
