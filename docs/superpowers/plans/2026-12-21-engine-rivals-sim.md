@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** Tasks 1–10 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine is complete. Next is Task 11 (rival trading).
+**Status (22 Dec 2026):** Tasks 1–11 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. Next is Task 12 (whole-game driver).
 
 ## Global Constraints
 
@@ -1235,10 +1235,13 @@ These rules are pinned. `them` is the other side of the offer.
   - The candidates are each of their spaces with no building, offered for cash at 1.0×, 1.25×, 1.5×, 2.0×, 2.5× and 3.0× list price (rounded to $10, and affordable while staying at or above the reserve). Also each 1-for-1 swap of one of my spaces with no building for theirs, plus cash of 0, ±50 or ±100.
   - With `proposeEvery: 'setOnly'`, only consider candidates that give me a whole district or a new split pair.
   - Keep the candidates where `Δme > tradeMargin` and `evaluateOffer(v, them, o, weightsFor(v, them)).accept` holds. Return the one with the greatest Δme, with the cheapest cash winning a tie.
+  - Skip any candidate where `them` has a net worth of at least 80% of the target and Δthem > 0, so rivals don't offer what they would refuse.
+  - Swap cash is positive when the proposer pays. The reserve rule covers every offer where the proposer pays, judged before the trade.
+  - With `onlyZone` set, never ask for a space outside that zone.
   - Return null if there are none.
 - **Where it runs.** In `decide`'s `manage` step, a non-null `findOffer` result is proposed before any build. The per-lap limit stops it repeating, because `findOffer` skips targets already offered to this lap.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/ai/trade.test.ts
@@ -1275,9 +1278,9 @@ it('a rival answering a trade returns respondTrade with the reason', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai/trade.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `trade.ts`** and wire it into `decide.ts`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai/trade.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `trade.ts`** and wire it into `decide.ts`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
 
   This worked example is for checking the Trader test.
   - **The Trader's gain from lot 10 at price P:** −(P − 100) in net worth, +(300 − 80) for the set bonus minus the near-set bonus it loses, and about +26 in income (rent 20 → 60 per landing, × 3/56 × 12). That is about 346 − P.
@@ -1285,7 +1288,7 @@ it('a rival answering a trade returns respondTrade with the reason', () => {
   - **The result:** the first candidate that satisfies both sides is P = 250, and there the Trader's own gain is about 96, above 30.
 
   If the test fails, print both gains for each candidate price and compare them with these figures.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival trade offers and reasoned answers"`.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival trade offers and reasoned answers"`.
 
 ---
 
