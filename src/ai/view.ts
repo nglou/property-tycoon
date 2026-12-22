@@ -7,7 +7,10 @@ export function viewFor(s: GameState, p: PlayerId): GameState {
   v.setup.seed = 0; // the seed would replay every roll
   delete v.forcedDice;
   if (v.phase.kind === 'auction') {
-    const own = v.phase.bids[p];
+    const { bidders, bids } = v.phase;
+    const own = bids[p];
+    // Those who have bid drop out, so the view names the same actor; turn order is public.
+    v.phase.bidders = bidders.filter(id => id === p || bids[id] === undefined);
     v.phase.bids = own === undefined ? {} : { [p]: own };
   }
   return v;

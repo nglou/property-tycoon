@@ -2,7 +2,7 @@ import type { Action, GameState, PlayerId } from '../engine/types';
 import type { Weights } from './styles';
 import { segmentOf } from '../engine/board';
 import { applyAction, isLegal } from '../engine/game';
-import { districtOwner, rentFor, turnIncome } from '../engine/rent';
+import { rentFor, turnIncome } from '../engine/rent';
 import { netWorth } from '../engine/worth';
 
 /** Chance that one opponent lands on the space in one turn: half as likely on a split side, as they take only one. */
@@ -30,9 +30,9 @@ function horizonFor(v: GameState, w: Weights): number {
 
 function districtBonus(v: GameState, p: PlayerId, w: Weights): number {
   let total = 0;
-  for (const { id, lotIds } of v.board.districts) {
+  for (const { lotIds } of v.board.districts) {
     const missing = lotIds.filter(lot => v.holdings[lot]!.owner !== p);
-    if (districtOwner(v, id) === p) total += w.setBonus;
+    if (missing.length === 0) total += w.setBonus;
     else if (missing.length === 1 && v.holdings[missing[0]!]!.owner === null) total += w.nearSetBonus;
   }
   return total;

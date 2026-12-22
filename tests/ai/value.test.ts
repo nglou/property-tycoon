@@ -3,6 +3,7 @@ import type { Weights } from '../../src/ai/styles';
 import { NEUTRAL_WEIGHTS, STYLE_WEIGHTS, weightsFor } from '../../src/ai/styles';
 import { expectedIncomePerRound, landingChance, score, tryAction } from '../../src/ai/value';
 import { viewFor } from '../../src/ai/view';
+import { actorOf, applyAction, isLegal } from '../../src/engine/game';
 import { forceDice, give, setEvent, testState } from '../../src/engine/testing';
 import { netWorth } from '../../src/engine/worth';
 
@@ -27,6 +28,37 @@ describe('viewFor', () => {
     expect('forcedDice' in v).toBe(false);
     expect((v.phase as any).bids).toEqual({});
     expect(s).toEqual(before);
+  });
+});
+
+describe('viewFor in an auction', () => {
+  const auction = () => {
+    const s = testState(); s.current = 2; s.phase = { kind: 'auction', spaceId: 9, bidders: [2, 3, 0, 1], bids: {} };
+    return s;
+  };
+
+  it('lets each bidder in turn bid on their own view', () => {
+    let s = auction();
+    for (const [p, amount] of [[2, 0], [3, 120], [0, 0], [1, 90]] as const) {
+      const v = viewFor(s, p);
+      expect(actorOf(v)).toBe(p);
+      expect(isLegal(v, p, { type: 'bid', amount: 50 })).toBeNull();
+      s = applyAction(s, p, { type: 'bid', amount });
+    }
+  });
+
+  it('shows a viewer who has bid only their own amount, with the same player to act', () => {
+    const s = auction(); s.phase = { kind: 'auction', spaceId: 9, bidders: [2, 3, 0, 1], bids: { 2: 70, 3: 120 } };
+    const v = viewFor(s, 2);
+    expect(v.phase).toMatchObject({ bidders: [2, 0, 1] });
+    expect((v.phase as any).bids).toEqual({ 2: 70 });
+    expect(actorOf(v)).toBe(actorOf(s));
+  });
+
+  it('shows no other amount to a viewer who has yet to bid', () => {
+    const s = auction(); s.phase = { kind: 'auction', spaceId: 9, bidders: [2, 3, 0, 1], bids: { 2: 70, 3: 0 } };
+    const v = viewFor(s, 0);
+    expect(v.phase).toEqual({ kind: 'auction', spaceId: 9, bidders: [0, 1], bids: {} });
   });
 });
 
