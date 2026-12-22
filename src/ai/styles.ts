@@ -16,8 +16,8 @@ export interface Weights {
 }
 
 export const STYLE_WEIGHTS: Record<Style, Weights> = {
-  hoarder: { horizon: 16, setBonus: 400, nearSetBonus: 100, splitBonus: 120, reserveMult: 0.5, riskPenalty: 0.5, buyMargin: -40, bidShade: 1.0, envy: 0.5, proposeEvery: 'setOnly', tradeMargin: 50 },
-  builder: { horizon: 20, setBonus: 300, nearSetBonus: 60, splitBonus: 60, reserveMult: 1.0, riskPenalty: 1.0, buyMargin: 20, bidShade: 0.9, envy: 0.5, proposeEvery: 'setOnly', tradeMargin: 50 },
+  hoarder: { horizon: 16, setBonus: 400, nearSetBonus: 100, splitBonus: 120, reserveMult: 0.5, riskPenalty: 0.5, buyMargin: -10, bidShade: 1.0, envy: 0.5, proposeEvery: 'setOnly', tradeMargin: 50 },
+  builder: { horizon: 20, setBonus: 300, nearSetBonus: 60, splitBonus: 60, reserveMult: 1.0, riskPenalty: 1.0, buyMargin: 40, bidShade: 0.9, envy: 0.5, proposeEvery: 'setOnly', tradeMargin: 50 },
   trader: { horizon: 12, setBonus: 300, nearSetBonus: 80, splitBonus: 60, reserveMult: 1.5, riskPenalty: 1.2, buyMargin: 0, bidShade: 0.8, envy: 0.7, proposeEvery: 'lap', tradeMargin: 30 },
 };
 

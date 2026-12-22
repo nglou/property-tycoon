@@ -68,8 +68,8 @@ describe('weights', () => {
       riskPenalty: number, buyMargin: number, bidShade: number, envy: number, proposeEvery: 'lap' | 'setOnly', tradeMargin: number): Weights =>
       ({ horizon, setBonus, nearSetBonus, splitBonus, reserveMult, riskPenalty, buyMargin, bidShade, envy, proposeEvery, tradeMargin });
     expect(STYLE_WEIGHTS).toEqual({
-      hoarder: row(16, 400, 100, 120, 0.5, 0.5, -40, 1.0, 0.5, 'setOnly', 50),
-      builder: row(20, 300, 60, 60, 1.0, 1.0, 20, 0.9, 0.5, 'setOnly', 50),
+      hoarder: row(16, 400, 100, 120, 0.5, 0.5, -10, 1.0, 0.5, 'setOnly', 50),
+      builder: row(20, 300, 60, 60, 1.0, 1.0, 40, 0.9, 0.5, 'setOnly', 50),
       trader: row(12, 300, 80, 60, 1.5, 1.2, 0, 0.8, 0.7, 'lap', 30),
     });
     expect(NEUTRAL_WEIGHTS).toEqual(row(15, 300, 80, 80, 1.0, 1.0, 0, 0.9, 0.5, 'setOnly', 40));

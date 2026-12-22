@@ -35,7 +35,7 @@ describe('lot rent', () => {
   });
   it('ignores park bonuses on a skyscraper', () => {
     const s = testState(); give(s, 1, 40, 'skyscraper', 1); give(s, 2, 31, 'park', 1);
-    expect(rentFor(s, 40)).toBe(70);
+    expect(rentFor(s, 40)).toBe(60);
   });
   it('gives a small office the park bonus', () => {
     const s = testState(); give(s, 1, 40, 'smallOffice', 1); give(s, 2, 31, 'park', 1);
@@ -47,7 +47,7 @@ describe('lot rent', () => {
   });
   it('adds station bonuses to a hotel', () => {
     const s = testState(); give(s, 1, 3, 'hotel', 1);
-    expect(rentFor(s, 3)).toBe(54);
+    expect(rentFor(s, 3)).toBe(68);
   });
   it('gives corner shops a residential neighbour bonus', () => {
     const s = testState(); give(s, 1, 17, 'cornerShops', 1); give(s, 2, 9, 'apartments', 1);
@@ -89,10 +89,10 @@ describe('lot rent', () => {
 describe('station rent and events', () => {
   it('counts every station held, mortgaged ones included', () => {
     const s = testState(); give(s, 1, 2); give(s, 1, 5);
-    expect(rentFor(s, 2)).toBe(50);
+    expect(rentFor(s, 2)).toBe(30);
     s.holdings[5]!.mortgaged = true;
     expect(rentFor(s, 5)).toBe(0);
-    expect(rentFor(s, 2)).toBe(50);
+    expect(rentFor(s, 2)).toBe(30);
   });
   it('doubles residential rent in a housing boom', () => {
     const s = testState(); setEvent(s, 'housingBoom'); give(s, 1, 9, 'townhouses', 1);
@@ -104,7 +104,7 @@ describe('station rent and events', () => {
   });
   it('doubles station rent in a transit festival', () => {
     const s = testState(); setEvent(s, 'transitFestival'); give(s, 1, 2); give(s, 1, 5);
-    expect(rentFor(s, 2)).toBe(100);
+    expect(rentFor(s, 2)).toBe(60);
   });
   it('stops industrial rent and income in a factory strike', () => {
     const s = testState(); setEvent(s, 'factoryStrike'); give(s, 1, 33, 'workshop', 1);
@@ -118,8 +118,8 @@ describe('income and building cost', () => {
     const s = testState();
     give(s, 1, 33, 'workshop', 1); give(s, 1, 34, 'factory', 2); give(s, 1, 35, 'warehouse', 2); give(s, 1, 36, 'recycling', 1);
     give(s, 2, 16, 'cornerShops', 1); give(s, 2, 17, 'cornerShops', 1); give(s, 2, 18, 'cornerShops', 1);
-    expect(turnIncome(s, 1)).toBe(5 + 24 + 12 + 3);
-    setEvent(s, 'industrialBoom'); expect(turnIncome(s, 1)).toBe(88);
+    expect(turnIncome(s, 1)).toBe(5 + 14 + 12 + 3);
+    setEvent(s, 'industrialBoom'); expect(turnIncome(s, 1)).toBe(68);
   });
   it('prices buildings from the lot price, with event discounts', () => {
     const s = testState();

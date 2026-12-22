@@ -162,7 +162,7 @@ describe('bidding', () => {
 
 describe('bidding with the reserve in mind', () => {
   const STYLES = ['hoarder', 'builder', 'trader'] as const;
-  const CEILING = { hoarder: 100, builder: 90, trader: 80 }; // the shaded value of lot 9 here, in whole $10 steps
+  const CEILING = { hoarder: 100, builder: 70, trader: 80 }; // the highest bid for lot 9 with cash to spare: its shaded value, or for the builder what clears its buyMargin
 
   /** Lot 9 is on offer at $100, and an opponent's space 13 charges $300. */
   const squeeze = (cash: number): GameState => {

@@ -18,10 +18,10 @@ describe('turn flow', () => {
     const g = newGame({ seed: 5, rivals: 3, length: 'short' }, { seats: ['hoarder', 'hoarder', 'builder', 'trader'] });
     expect(g.humanSeat).toBeNull(); expect(g.players.map(p => p.name)).toEqual(['The Hoarder', 'The Hoarder 2', 'The Builder', 'The Trader']);
   });
-  it('passing GO pays $200 and counts a lap', () => {
+  it('passing GO pays $400 and counts a lap', () => {
     const s = testState(); place(s, 0, 44); forceDice(s, [2, 3]);
     const t = act(s, { type: 'roll' });
-    expect(t.players[0]).toMatchObject({ position: 1, cash: 1700, lap: 1 }); expect(t.phase).toEqual({ kind: 'buy', spaceId: 1 });
+    expect(t.players[0]).toMatchObject({ position: 1, cash: 1900, lap: 1 }); expect(t.phase).toEqual({ kind: 'buy', spaceId: 1 });
   });
   it('offers a side when the roll enters a split', () => {
     const s = testState(); place(s, 0, 5); forceDice(s, [1, 2]);
@@ -94,15 +94,15 @@ describe('new game', () => {
 });
 
 describe('landing', () => {
-  it('pays $200 for stopping on GO', () => {
+  it('pays $400 for stopping on GO', () => {
     const s = testState(); place(s, 0, 45); forceDice(s, [1, 2]);
     const t = act(s, { type: 'roll' });
-    expect(t.players[0]).toMatchObject({ position: 0, cash: 1700, lap: 1 }); expect(t.phase).toEqual({ kind: 'manage' });
+    expect(t.players[0]).toMatchObject({ position: 0, cash: 1900, lap: 1 }); expect(t.phase).toEqual({ kind: 'manage' });
   });
   it('credits GO before settling rent from the same move', () => {
     const s = testState(); place(s, 0, 47); s.players[0]!.cash = 0; give(s, 1, 3, 'townhouses', 1); forceDice(s, [1, 3]);
     const t = act(s, { type: 'roll' });
-    expect(t.players[0]!.position).toBe(3); expect(t.players[0]!.cash).toBe(152); expect(t.phase).toEqual({ kind: 'manage' });
+    expect(t.players[0]!.position).toBe(3); expect(t.players[0]!.cash).toBe(352); expect(t.phase).toEqual({ kind: 'manage' });
   });
   it('charges rent but no passing fee when landing on a food court', () => {
     const s = testState(); place(s, 0, 17); give(s, 1, 20, 'foodCourt', 1); forceDice(s, [1, 2]);

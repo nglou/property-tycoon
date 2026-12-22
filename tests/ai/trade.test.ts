@@ -200,7 +200,7 @@ describe('finding an offer', () => {
     expect(find(lone, 2, { ...keen, proposeEvery: 'lap' })).toMatchObject({ to: 1, getSpaces: [18] });
   });
 
-  it('asks only for spaces in its zone focus', () => {
+  it('asks for no lot of another zone', () => {
     const s = nearSet();
     expect(find(s, 3, { ...STYLE_WEIGHTS.trader, onlyZone: 'res' })).toMatchObject({ getSpaces: [10] });
     expect(find(s, 3, { ...STYLE_WEIGHTS.trader, onlyZone: 'mall' })).toBeNull();
