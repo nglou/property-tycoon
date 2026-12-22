@@ -100,14 +100,14 @@ tests/browser/             harness.ts and tests that drive the built page
   - `ZONE_COLOURS` and `ZONE_NAMES`, keyed `res | mall | ind | off | mixed`, and `playerColour(player: PlayerState): string`. Copy the values from the mockup's `ZONES` and `PLAYERS`; rivals are coloured by style.
   - `openPage(opts?: { width?: number; height?: number; storage?: Record<string, string> }): Promise<{ page: Page; errors: string[]; requests: string[]; close(): Promise<void> }>` in `harness.ts`. It opens the built file over `file://`, puts `storage` into `localStorage` before the page's own script runs on the first load only (a reload must see what the game saved), and collects page errors and any request that isn't `file:` or `data:`.
 
-- [ ] **Step 1: Set up the tools.**
+- [x] **Step 1: Set up the tools.**
   - Install the pinned packages. Scripts: `"build": "node scripts/build.mjs"`, `"typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ui.json"`, `"test:browser": "npm run build && vitest run --config vitest.browser.config.ts"`.
   - `tsconfig.json` keeps `lib: ["ES2022"]` and excludes `src/ui`, `tests/ui` and `tests/browser`, so that DOM use in the engine still fails to compile. `tsconfig.ui.json` extends it with `lib: ["ES2022", "DOM", "DOM.Iterable"]`, `jsx: "react-jsx"` and `jsxImportSource: "preact"`, and includes those three folders. It must set its own `exclude`, or it inherits the one that leaves them out.
   - Both Vitest configs set `esbuild: { jsx: 'automatic', jsxImportSource: 'preact' }`.
   - `build.mjs` bundles `src/ui/main.tsx` as `iife`, `platform: 'browser'`, `target: 'es2022'`, minified, `write: false`. It writes one HTML file holding `styles.css` in a `<style>`, `<div id="app">`, and the script inline after it, with `<html lang="en">`, a UTF-8 charset and the title "Property Tycoon".
   - The harness launches `channel: 'msedge'` and falls back to `'chrome'`. Tests that wait on the game's timers use Playwright's `page.clock` to move time on, rather than waiting in real time. If neither is installed it throws "Browser tests need Edge or Chrome installed".
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```tsx
 // tests/ui/start.test.tsx
@@ -136,15 +136,15 @@ it('explains an unreadable setup code', async () => {
 });
 ```
 
-- [ ] **Step 3: Run them and see them fail.** Run `npx vitest run tests/ui` and `npm run test:browser`. Expected: FAIL, the modules don't exist.
+- [x] **Step 3: Run them and see them fail.** Run `npx vitest run tests/ui` and `npm run test:browser`. Expected: FAIL, the modules don't exist.
 
-- [ ] **Step 4: Implement.** The start screen has radio groups for 1, 2 or 3 rivals (3 by default) and for length, labelled "Short", "Medium" and "Long" with "about 25, 45 and 75 minutes" beside them, the optional code, and "Start game". Until Task 5, starting shows the setup code in place of the game.
+- [x] **Step 4: Implement.** The start screen has radio groups for 1, 2 or 3 rivals (3 by default) and for length, labelled "Short", "Medium" and "Long" with "about 25, 45 and 75 minutes" beside them, the optional code, and "Start game". Until Task 5, starting shows the setup code in place of the game.
 
-- [ ] **Step 5: Update `CLAUDE.md`.** Replace the `npx tsc --noEmit` command in the pre-commit rule with `npm run typecheck`. Add three rules: a commit that touches `src/ui` also needs `npm run test:browser` to pass; the only outside randomness is `src/ui/seed.ts`; `playwright-core` stays at 1.49.1 for Node 18.
+- [x] **Step 5: Update `CLAUDE.md`.** Replace the `npx tsc --noEmit` command in the pre-commit rule with `npm run typecheck`. Add three rules: a commit that touches `src/ui` also needs `npm run test:browser` to pass; the only outside randomness is `src/ui/seed.ts`; `playwright-core` stays at 1.49.1 for Node 18.
 
-- [ ] **Step 6: Run everything.** `npx vitest run`, `npm run typecheck`, `npm run test:browser`. Expected: all pass, and `dist/` holds exactly one file.
+- [x] **Step 6: Run everything.** `npx vitest run`, `npm run typecheck`, `npm run test:browser`. Expected: all pass, and `dist/` holds exactly one file.
 
-- [ ] **Step 7: Commit** as `feat: single-page build with a start screen`.
+- [x] **Step 7: Commit** as `feat: single-page build with a start screen`.
 
 ---
 
