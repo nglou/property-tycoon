@@ -70,6 +70,14 @@ describe('lot rent', () => {
     expect(rentFor(s, 9)).toBe(0);
     expect(rentFor(s, 13)).toBe(0);
   });
+  it('rounds an exact half dollar up despite fractional percentages', () => {
+    const s = testState(); s.board.spaces[9]!.baseRent = 6; give(s, 1, 9, 'condo', 2); give(s, 2, 10, 'park', 1);
+    expect(rentFor(s, 9)).toBe(104);
+  });
+  it('rounds an exact half dollar up under an event multiplier', () => {
+    const s = testState(); setEvent(s, 'housingBoom'); s.board.spaces[9]!.baseRent = 7; give(s, 1, 9, 'condo', 2); give(s, 2, 10, 'park', 1);
+    expect(rentFor(s, 9)).toBe(242);
+  });
   it('explains its sum', () => {
     const s = testState(); give(s, 1, 6, 'townhouses', 1); give(s, 2, 7, 'park', 1);
     const r = lotRent(s, 6);

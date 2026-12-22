@@ -84,7 +84,8 @@ export function lotRent(s: GameState, spaceId: number): RentBreakdown {
   const zone = zoneOf(s, spaceId);
   const eventMult = (zone && activeEvent(s)?.rentMult?.[zone]) ?? 1;
   const sum = modifiers.reduce((total, m) => total + m.pct, 0);
-  const total = Math.round(base * factor * Math.max(0, 1 + sum) * eventMult);
+  const pct = Math.round(sum * 100); // whole percent, so half dollars are exact
+  const total = Math.round(base * factor * Math.max(0, 100 + pct) * eventMult / 100);
   return { total, base, factor, modifiers, eventMult };
 }
 
