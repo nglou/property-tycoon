@@ -12,5 +12,8 @@
 - Use original names and wording only, with nothing from Monopoly's branding.
 - Node 18 is the target, so keep `vitest@^2` and `typescript@^5`; Vite 7 and Vitest 4 need Node 20.
 - Work test first.
-- Before every commit run `npx vitest run`, then `npx tsc --noEmit`, and commit only if both pass.
+- Before every commit run `npx vitest run`, then `npm run typecheck`, and commit only if both pass.
+- A commit that touches `src/ui` also needs `npm run test:browser` to pass.
+- The only outside randomness is `src/ui/seed.ts`, which draws the seed of a new game.
+- `playwright-core` stays at 1.49.1, because later versions need Node 20.
 - In tests, use the `src/engine/testing.ts` helpers (`testState`, `give`, `place`, `forceDice`) rather than building states by hand.
