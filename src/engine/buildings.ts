@@ -33,7 +33,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   recycling: { id: 'recycling', zone: 'ind', name: 'Recycling plant', description: 'Small per-turn income. Cancels factory penalties on its neighbours. Low rent.', costMult: 0.4, rentFactor: [1, 3, 6], income: 3, countsAsZone: true, effects: [{ kind: 'cancelFactoryPenalty' }] },
   smallOffice: { id: 'smallOffice', zone: 'off', name: 'Small office', description: 'High rent. No conditions.', costMult: 0.5, rentFactor: [4, 10, 20], income: 0, countsAsZone: true, effects: [] },
   businessPark: { id: 'businessPark', zone: 'off', name: 'Business park', description: 'High rent, +10% for each neighbouring office building.', costMult: 0.7, rentFactor: [4, 10, 20], income: 0, countsAsZone: true, effects: [{ kind: 'selfPerNeighbour', pct: 0.10, match: { zone: 'off' } }] },
-  skyscraper: { id: 'skyscraper', zone: 'off', name: 'Skyscraper', description: 'Highest rent in the game. No bonuses from neighbouring buildings.', costMult: 1.0, rentFactor: [6, 18, 36], income: 0, countsAsZone: true, effects: [{ kind: 'ignoreBuildingBonuses' }] },
+  skyscraper: { id: 'skyscraper', zone: 'off', name: 'Skyscraper', description: 'Highest basic rent in the game. No bonuses from neighbouring buildings.', costMult: 1.0, rentFactor: [6, 18, 36], income: 0, countsAsZone: true, effects: [{ kind: 'ignoreBuildingBonuses' }] },
   hotel: { id: 'hotel', zone: 'off', name: 'Hotel', description: 'High rent, +15% for each neighbouring station or mall building.', costMult: 0.8, rentFactor: [5, 12, 24], income: 0, countsAsZone: true, effects: [{ kind: 'selfPerNeighbour', pct: 0.15, match: 'stationOrMall' }] },
 };
 

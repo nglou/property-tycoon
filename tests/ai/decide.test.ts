@@ -97,8 +97,11 @@ describe('buying', () => {
   });
 
   it('the Builder will not buy into a cash squeeze', () => {
-    const s = testState(); s.current = 2; s.players[2]!.cash = 120; give(s, 3, 13, 'condo', 3);
+    // Lot 9 would leave the Builder one lot short of a district, and an opponent's space 13 charges $300.
+    const s = testState(); s.current = 2; give(s, 2, 8); give(s, 3, 13, 'condo', 3);
     s.phase = { kind: 'buy', spaceId: 9 };
+    expect(d(s, 2, 'builder')).toEqual({ type: 'buy' });
+    s.players[2]!.cash = 120;
     expect(d(s, 2, 'builder')).toEqual({ type: 'decline' });
   });
 

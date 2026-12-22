@@ -2,11 +2,14 @@
 
 **All 41 balance checks pass, on the usual set of games and on a second set the numbers were never tuned on.** Each set is 2,000 four-player games with mixed rivals, plus 500 games for each zone in which one player focuses on that zone.
 
-This was the second full attempt. The first passed on the usual games but failed on its own second set: an industrial-only player won 44.4%, over the 40% limit. Making the Hoarder and Builder choosier fixed that, and both sets were then run again, the second one with new games.
+This was the second full attempt. The first passed on the usual games but failed on its own second set: an industrial-focused player won 44.4%, over the 40% limit. Making the Hoarder and Builder choosier fixed that, and both sets were then run again, the second one with new games.
 
 ## What to know
 
-- **The closest results** are Skyscrapers, at 17.9% and 18.7% of all buildings (limit 20%), and the halfway leader, who wins 67.1% in both sets (limit 70%). Next is the industrial-focused player, at 32.8% and 30.8% (limit 40%).
+- **The closest results**, by distance to the limit and with both sets shown: Skyscrapers at 17.9% and 18.7% of all buildings (limit 20%), the halfway leader winning 67.1% both times (limit 70%), and Factories at 16.0% and 16.5% of buildings (limit 20%). Then come the Hoarder's win share at 36.3% and 34.2% (limit 42%), the Trader's at 31.0% and 31.1% (at least 25%), Shopping malls at 13.7% of buildings both times (limit 20%), and the industrial-focused player at 32.8% and 30.8% (limit 40%). In short games Skyscrapers reached 19.4%.
+- **GO is now a big part of the race.** It pays each player about $3,800 over a medium game (9 to 10 laps), against a $10,000 target. Before, it paid about $1,900.
+- **Stations are weak on their own.** Each costs $200 and charges $15 if you own one, or $120 if you own all four.
+- **The Builder has become very choosy.** It buys 25% of the lots and stations it lands on and can afford at list price, down from 44%.
 - **Long games fall outside the halfway-leader limit.** The checks apply only to medium games, but in long games the halfway leader won 74.0%. That is worth revisiting when the game lengths are settled.
 - **Two rules in the design document now have different amounts:** GO pays $400, not $200, and station rent is $15 to $120, not $25 to $200. The document calls its amounts starting values, but its text hasn't been updated.
 - **The Factory's income is less "large" than it was:** $7 a level, against $5 for a Workshop. It is still the highest fixed income, but a Warehouse earns more once the city has five or more mall buildings.
@@ -28,8 +31,8 @@ Rent factors multiply a lot's base rent. Lot prices also set base rent and build
 
 | Number | Old | New | Why |
 |---|---|---|---|
-| Money for passing or landing on GO | $200 | $400 | Everyone gets it equally, so an early lead counts for less. It also leaves rivals less short of cash. |
-| Station rent for 1, 2, 3, 4 owned | $25, $50, $100, $200 | $15, $30, $60, $120 | Raising station rent made early leaders win more; lowering it did the opposite. |
+| Money for passing or landing on GO | $200 | $400 | Everyone gets it equally, so an early lead counts for less. |
+| Station rent for 1, 2, 3, 4 owned | $25, $50, $100, $200 | $15, $30, $60, $120 | An attempt to weaken early leaders. Raising it clearly made them win more, in one run; lowering it had no consistent effect. It stayed lower because it was part of the first set to pass with some room, not because it was shown to be needed. |
 | Mall lot prices | $200, $260, $320 | $130, $190, $250 | Mall and office lots cost more than they were worth, so a player who simply skipped them won too often. |
 | Office lot prices | $220, $280, $340 | $150, $210, $270 | Same reason. |
 | First shared road, lot prices | $100, $140 | $80, $120 | Shared-road lots are landed on twice as often and were too decisive. |
@@ -40,10 +43,12 @@ Rent factors multiply a lot's base rent. Lot prices also set base rent and build
 | Hotel rent factors | 4, 10, 20 | 5, 12, 24 | Makes a well-placed hotel a real alternative to a Skyscraper. |
 | Apartments level 1 rent factor | 3 | 4 | They were almost never worth building. They now beat Townhouses at level 1 beside another home. |
 | Food court cost, as a share of the lot price | 50% | 40% | Used in under 10% of the games where it was available. |
-| Hoarder: gain it wants before buying | -$40 | -$10 | It overspent on poor lots. It still buys more readily than the other two. |
+| Hoarder: gain it wants before buying | -$40 | -$10 | Meant to stop it buying lots that aren't worth the price. It still buys more readily than the other two. |
 | Builder: gain it wants before buying | $20 | $40 | Makes it more selective, as its style describes. |
 
-The Trader's numbers, the city events, the targets and the $1,500 starting cash are unchanged. No building description needed to change.
+The Trader's numbers, the city events, the targets and the $1,500 starting cash are unchanged.
+
+One building description changed. The Skyscraper now says "Highest basic rent in the game" instead of "Highest rent in the game", because neighbour bonuses can lift other buildings above it. At level 3, a Shopping mall beside three buildings charges about 49 times base rent, a Hotel with two matching neighbours about 46 times, and a Skyscraper 36 times. In 200 replayed games the highest-rent building at the end was a Shopping mall in 95 and a Skyscraper in 69. With the original numbers it was 86 each, so the old wording was already only partly true.
 
 Many of these were tested in combination, so the reasons above are the best reading of the test runs, not a separate proof for each number.
 
