@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** Tasks 1–13 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. Next is Task 14 (tuning the numbers).
+**Status (22 Dec 2026):** Tasks 1–14 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. The balance numbers are tuned and pass every check (see `docs/balance/`). Next is Task 15 (README and CLAUDE.md).
 
 ## Global Constraints
 
@@ -1441,8 +1441,8 @@ it('flags each failing check', () => {
 
 **Interfaces:** No signature changes. Only numbers in the four tuning files may change. If a check can't pass by changing numbers, stop and report it rather than changing rules.
 
-- [ ] **Step 1: Take a baseline.** Run `npm run sim -- --games 2000 --zone-games 500 --json sim-results/baseline.json`. Record the run time. If it is over 15 minutes, first reduce the cost of rival candidate evaluation in `decide` (Task 12, Step 4) and commit that separately.
-- [ ] **Step 2: Change one knob at a time** for whichever check failed, using the table below. Re-run with `--games 500 --zone-games 150` while iterating, and keep a line per run in the report: the change, then the check values.
+- [x] **Step 1: Take a baseline.** Run `npm run sim -- --games 2000 --zone-games 500 --json sim-results/baseline.json`. Record the run time. If it is over 15 minutes, first reduce the cost of rival candidate evaluation in `decide` (Task 12, Step 4) and commit that separately.
+- [x] **Step 2: Change one knob at a time** for whichever check failed, using the table below. Re-run with `--games 500 --zone-games 150` while iterating, and keep a line per run in the report: the change, then the check values.
 
 | Failing check | Knobs to try first |
 |---|---|
@@ -1454,11 +1454,11 @@ it('flags each failing check', () => {
 | Halfway leader wins above 70% | Lower the rent factors at level 3, raise `stationRent`, or make events stronger |
 | Timeouts at 2% or more | Raise `rentFactor` at all levels, or lower `targets.medium` |
 
-- [ ] **Step 3: Confirm the final run.** Run `npm run sim -- --games 2000 --zone-games 500 --json sim-results/final.json`. Expected: every check PASS and exit code 0.
-- [ ] **Step 4: Run the short and long lengths.** Run `npm run sim -- --games 500 --zone-games 0 --length short`, then the same with `--length long`. Record the average rounds for each in the report. No pass threshold applies; Plan 2 converts these to minutes.
-- [ ] **Step 5: Run the full test suite.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS. Rent tests that pin numbers from Task 4 will fail when `buildings.ts` values change. Update the expected values in those tests to the new numbers, keeping each test's scenario the same.
-- [ ] **Step 6: Write the balance report.** It records the final value of every check, the average rounds for each length, the changes made and why, and the run time.
-- [ ] **Step 7: Commit** with `git add src tests docs/balance && git commit -m "balance: tune numbers to pass all simulator checks"`.
+- [x] **Step 3: Confirm the final run.** Run `npm run sim -- --games 2000 --zone-games 500 --json sim-results/final.json`. Expected: every check PASS and exit code 0.
+- [x] **Step 4: Run the short and long lengths.** Run `npm run sim -- --games 500 --zone-games 0 --length short`, then the same with `--length long`. Record the average rounds for each in the report. No pass threshold applies; Plan 2 converts these to minutes.
+- [x] **Step 5: Run the full test suite.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS. Rent tests that pin numbers from Task 4 will fail when `buildings.ts` values change. Update the expected values in those tests to the new numbers, keeping each test's scenario the same.
+- [x] **Step 6: Write the balance report.** It records the final value of every check, the average rounds for each length, the changes made and why, and the run time.
+- [x] **Step 7: Commit** with `git add src tests docs/balance && git commit -m "balance: tune numbers to pass all simulator checks"`.
 
 ---
 
