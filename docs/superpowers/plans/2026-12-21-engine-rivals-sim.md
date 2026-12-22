@@ -10,10 +10,12 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
+**Status (22 Dec 2026):** All 15 tasks are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. The balance numbers are tuned and pass every check (see `docs/balance/`). Next is the final review of the whole branch.
+
 ## Global Constraints
 
-- Node 18 is installed, so pin `typescript@^5.6`, `vitest@^2.1` and `tsx@^4.19`. Vite 7, Vitest 3 and later need Node 20 and must not be used.
-- `src/engine` and `src/ai` use no DOM APIs and no Node APIs. Only `src/sim/cli.ts` may import Node modules.
+- Node 18 is installed, so pin `typescript@^5.6`, `vitest@^2.1` and `tsx@^4.19`. Vite 7 and Vitest 4 need Node 20 and must not be used.
+- `src/engine` and `src/ai` use no DOM APIs and no Node APIs. Only `src/sim/cli.ts` and `src/sim/worker.ts` may import Node modules.
 - All randomness goes through `src/engine/rng.ts`. `Math.random` must not appear anywhere under `src/`.
 - `GameState` is plain JSON: `JSON.parse(JSON.stringify(s))` deep-equals `s`. It holds no classes, Maps, Sets or functions.
 - Engine functions never mutate their inputs. `applyAction` takes one `structuredClone` and the handlers mutate that draft.
@@ -73,7 +75,9 @@ src/ai/
 src/sim/
   play.ts       playGame: one AI-only game -> GameRecord
   metrics.ts    summarize records, balance checks
-  cli.ts        npm run sim
+  plan.ts       command arguments; seeds and seats for every game
+  worker.ts     child process that plays games for cli.ts
+  cli.ts        npm run sim: plays games in parallel, prints the checks
 tests/ mirrors src/
 docs/balance/   simulator reports (Task 14)
 ```
@@ -99,9 +103,9 @@ docs/balance/   simulator reports (Task 14)
   - `encodeSetup(s: GameSetup): string`
   - `decodeSetup(code: string): GameSetup | null`
 
-- [ ] **Step 1: Scaffold the project.** `package.json` uses `"type": "module"` and these scripts: `"test": "vitest run"`, `"typecheck": "tsc --noEmit"`, `"sim": "tsx src/sim/cli.ts"`. The devDependencies are `typescript@^5.6`, `vitest@^2.1`, `tsx@^4.19` and `@types/node@^18`. In `tsconfig.json`, set `strict`, `noUncheckedIndexedAccess`, target `ES2022`, module `ESNext`, moduleResolution `Bundler`, `include: ["src", "tests"]`. Run `npm install`.
+- [x] **Step 1: Scaffold the project.** `package.json` uses `"type": "module"` and these scripts: `"test": "vitest run"`, `"typecheck": "tsc --noEmit"`, `"sim": "tsx src/sim/cli.ts"`. The devDependencies are `typescript@^5.6`, `vitest@^2.1`, `tsx@^4.19` and `@types/node@^18`. In `tsconfig.json`, set `strict`, `noUncheckedIndexedAccess`, target `ES2022`, module `ESNext`, moduleResolution `Bundler`, `include: ["src", "tests"]`. Run `npm install`.
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```ts
 // tests/engine/rng.test.ts
@@ -155,15 +159,15 @@ it('round-trips S, M and L', () => {
 });
 ```
 
-- [ ] **Step 3: Run the tests and confirm they fail.** Run `npx vitest run tests/engine`. Expected: FAIL with "Failed to resolve import".
+- [x] **Step 3: Run the tests and confirm they fail.** Run `npx vitest run tests/engine`. Expected: FAIL with "Failed to resolve import".
 
-- [ ] **Step 4: Implement `rng.ts`.** Use mulberry32. `createRng` stores `seed >>> 0`. `random` advances `r.s` and returns `t / 2**32`. `shuffle` is Fisher–Yates on a copy.
+- [x] **Step 4: Implement `rng.ts`.** Use mulberry32. `createRng` stores `seed >>> 0`. `random` advances `r.s` and returns `t / 2**32`. `shuffle` is Fisher–Yates on a copy.
 
-- [ ] **Step 5: Implement `setup.ts`.** The format is `${S|M|L}${rivals}-${seed in base 36, upper case, padded to 6}`. A valid seed satisfies `0 <= seed < 36**6`. `decodeSetup` trims the code, upper-cases it, matches `/^([SML])([123])-([0-9A-Z]{6})$/` and returns null on any mismatch.
+- [x] **Step 5: Implement `setup.ts`.** The format is `${S|M|L}${rivals}-${seed in base 36, upper case, padded to 6}`. A valid seed satisfies `0 <= seed < 36**6`. `decodeSetup` trims the code, upper-cases it, matches `/^([SML])([123])-([0-9A-Z]{6})$/` and returns null on any mismatch.
 
-- [ ] **Step 6: Run the tests and confirm they pass.** Run `npx vitest run tests/engine && npx tsc --noEmit`. Expected: all PASS, no type errors.
+- [x] **Step 6: Run the tests and confirm they pass.** Run `npx vitest run tests/engine && npx tsc --noEmit`. Expected: all PASS, no type errors.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add package.json package-lock.json tsconfig.json src tests
@@ -339,7 +343,7 @@ export const EVENTS: EventDef[];   // exactly these 10:
 
 It also exports `STATION_NAMES = ['North Station', 'East Station', 'South Station', 'West Station']` and `EVENT_SPACE_NAME = 'City Hall'`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 // tests/engine/catalogue.test.ts
@@ -371,10 +375,10 @@ it('has enough distinct district names', () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and confirm it fails.** Run `npx vitest run tests/engine/catalogue.test.ts`. Expected: FAIL, import not resolved.
-- [ ] **Step 3: Create the five files** with the types and values above.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: shared types, tuning, building and event catalogues"`.
+- [x] **Step 2: Run the test and confirm it fails.** Run `npx vitest run tests/engine/catalogue.test.ts`. Expected: FAIL, import not resolved.
+- [x] **Step 3: Create the five files** with the types and values above.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: shared types, tuning, building and event catalogues"`.
 
 ---
 
@@ -416,7 +420,7 @@ Neighbours follow the spec:
 4. **Names.** District names are drawn from the zone's list (`mixed` for roads) without repeats. A lot is named `"<district> <n>"`, where n counts from 1 within its district. Stations take `STATION_NAMES` in id order, event spaces are called `City Hall`, and space 0 is `GO`.
 5. **Available buildings.** For each zone, shuffle its 4 buildings and keep the first 3.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/board.test.ts
@@ -499,10 +503,10 @@ describe('generateBoard', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/board.test.ts`. Expected: FAIL, import not resolved.
-- [ ] **Step 3: Implement `board.ts`** with the interfaces and rules above.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git commit -am "feat: board topology, walking and random generation"`, after `git add src tests`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/board.test.ts`. Expected: FAIL, import not resolved.
+- [x] **Step 3: Implement `board.ts`** with the interfaces and rules above.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git commit -am "feat: board topology, walking and random generation"`, after `git add src tests`.
 
 ---
 
@@ -558,7 +562,7 @@ Income per industrial building is `(income + incomePerCity amount × cityBuildin
 - Each split side's districts are [p0, p1, p2], [p3, p4, p5] and [p6, p7].
 - Names follow `"<district> <n>"`, using the first names in each list.
 
-- [ ] **Step 1: Write the failing tests.** Each test builds `const s = testState()`, sets things up with `give`, and checks `rentFor(s, id)` against the expected value.
+- [x] **Step 1: Write the failing tests.** Each test builds `const s = testState()`, sets things up with `give`, and checks `rentFor(s, id)` against the expected value.
 
 ```ts
 // tests/engine/rent.test.ts (cases; each row is its own `it`)
@@ -619,10 +623,10 @@ it('liquidation sells every level, then mortgages', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/rent.test.ts tests/engine/worth.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `testing.ts`, `rent.ts` and `worth.ts`** with the formulas above.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: rent, income, building cost and net worth"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/rent.test.ts tests/engine/worth.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `testing.ts`, `rent.ts` and `worth.ts`** with the formulas above.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: rent, income, building cost and net worth"`.
 
 ---
 
@@ -676,7 +680,7 @@ These rules are pinned:
 - **The log.** Every resolved step appends a `LogEntry` and the log is trimmed to the last 50 entries. The wording is free, but it must name the player and amounts, for example `"The Builder paid $40 rent to You."`.
 - **Actors.** In `roll`, `chooseSide`, `buy`, `manage` and `pay`, the actor is the current player. In `auction`, it is the first bidder without a bid. In `trade`, it is `offer.to`. Any other actor gets the reason `"not your turn"`. An action not allowed in the phase gets a reason that contains `"phase"`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/turn.test.ts
@@ -748,10 +752,10 @@ it('never mutates its input and stays JSON', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/turn.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement it.** Write `newGame`, `actorOf`, `isLegal`, `applyAction` (a clone followed by a switch on `a.type` that calls handlers), the movement, `afterLanding`, `nextTurn`, `queuePayment` and `settlePayments`, plus the `forceDice` and `place` helpers. Buy, decline and the rest return the reason `"phase"` until Task 6 adds them.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: new game, turn flow, movement, GO, doubles, events"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/turn.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement it.** Write `newGame`, `actorOf`, `isLegal`, `applyAction` (a clone followed by a switch on `a.type` that calls handlers), the movement, `afterLanding`, `nextTurn`, `queuePayment` and `settlePayments`, plus the `forceDice` and `place` helpers. Buy, decline and the rest return the reason `"phase"` until Task 6 adds them.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: new game, turn flow, movement, GO, doubles, events"`.
 
 ---
 
@@ -787,7 +791,7 @@ These rules are pinned. The reason keywords that the tests match on are given in
 - **`mortgage`** is legal in `roll`, `manage` or `pay`. It applies to an owned lot with no building, or a station; a lot with a building gets `"has a building"`. The player receives `floor(price × 0.5)`.
 - **`unmortgage`** is legal in `roll` or `manage`. With `mv = floor(price × 0.5)`, it costs `mv + Math.ceil(mv × unmortgageInterestPct / 100)`. Use integer arithmetic here, because `50 × 1.1` is `55.000…01` in floating point and would round up to 56.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/property.test.ts
@@ -865,10 +869,10 @@ it('mortgages and lifts with 10% interest', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/property.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `property.ts`** and wire the actions into `game.ts`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: buying, sealed auctions, building, selling, mortgages"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/property.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `property.ts`** and wire the actions into `game.ts`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: buying, sealed auctions, building, selling, mortgages"`.
 
 ---
 
@@ -898,7 +902,7 @@ These rules are pinned:
   - **`endTurn`** runs `checkWin` before `nextTurn`. If any player who isn't bankrupt has a net worth at or above the target, the winner is the one with the highest net worth (a tie goes to the current player, then seat order from the current player) and the reason is `target`.
 - **After `over`,** every action has the reason `"game over"` and `actorOf` returns null.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/endgame.test.ts
@@ -951,10 +955,10 @@ it('rounds still advance when the starting player is bankrupt', () => {
 
 The bankruptcy scenario moves from space 5 with a 6 on side B, so the path is 6, 7, 16, 17, 18, 19. It passes the food court on 17 (level 2, so the fee is $20) and lands on the condo on 19 (rent $60). The player has $15 and holds nothing, so the $20 fee fails first and the condo's owner receives nothing.
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/endgame.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement it** in `payments.ts` and `game.ts`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: debt, bankruptcy and win conditions"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/endgame.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement it** in `payments.ts` and `game.ts`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: debt, bankruptcy and win conditions"`.
 
 ---
 
@@ -984,7 +988,7 @@ These rules are pinned:
   - `"limit"` when a rival proposer already has `lastOfferLap[to] === lap`. The human has no limit.
 - **`respondTrade`** is made by `offer.to`. Its `reason` is free text and is always logged, as the last log entry of the response, for example `"The Hoarder accepted: Deal."`. On accept, the offer is checked again: if it is still valid, `applyTrade` swaps the spaces (each keeping its mortgage flag) and the cash; if not, it is logged as no longer valid. Either way the phase returns to `resume`. When `resume` is `pay`, call `settlePayments(d, resume.then)` so that a now-affordable debt settles.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/engine/trade.test.ts
@@ -1027,10 +1031,10 @@ it('Review Focus 3: selling a lot mid-debt settles the debt and resumes the turn
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/trade.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `trade.ts`** and wire it into `game.ts`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: trading with rival offer limits"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/engine/trade.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `trade.ts`** and wire it into `game.ts`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: trading with rival offer limits"`.
 
 ---
 
@@ -1043,7 +1047,7 @@ it('Review Focus 3: selling a lot mid-debt settles the debt and resumes the turn
 **Interfaces:**
 - Consumes: the engine (Tasks 1–8)
 - Produces:
-  - `viewFor(s: GameState, p: PlayerId): GameState`. It returns a deep clone with `rng = { s: 0 }`, no `forcedDice`, and in an auction only the viewer's own bid kept in `bids`.
+  - `viewFor(s: GameState, p: PlayerId): GameState`. It returns a deep clone with `rng = { s: 0 }`, `setup.seed = 0`, no `forcedDice`, and in an auction only the viewer’s own bid kept in `bids` and other players who have already bid left out of `bidders`.
   - `interface Weights`, `STYLE_WEIGHTS: Record<Style, Weights>`, `NEUTRAL_WEIGHTS: Weights`, and `weightsFor(s: GameState, p: PlayerId): Weights` (the style's weights, or neutral for the human)
   - `landingChance(spaceId: number): number`
   - `expectedIncomePerRound(v: GameState, p: PlayerId): number`
@@ -1063,7 +1067,7 @@ export interface Weights {
   envy: number;         // weight on a trade partner's gain
   proposeEvery: 'lap' | 'setOnly';
   tradeMargin: number;  // minimum own gain to propose or accept
-  onlyZone?: Zone;      // zone-focus test bot: buys and bids only on lots of this zone
+  onlyZone?: Zone;      // zone-focus test bot: never takes a lot of the other three zones
 }
 ```
 
@@ -1086,7 +1090,7 @@ These are the valuation rules, the same for every style:
   - plus `setBonus × whole districts`, `nearSetBonus × near districts` and `splitBonus × split pairs`;
   - minus `riskPenalty × max(0, reserve − cash)`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/ai/value.test.ts
@@ -1120,10 +1124,10 @@ it('tryAction returns null for illegal actions', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai`. Expected: FAIL.
-- [ ] **Step 3: Implement `view.ts`, `styles.ts` and `value.ts`.**
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival view, style weights and shared valuation"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai`. Expected: FAIL.
+- [x] **Step 3: Implement `view.ts`, `styles.ts` and `value.ts`.**
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival view, style weights and shared valuation"`.
 
 ---
 
@@ -1140,11 +1144,11 @@ it('tryAction returns null for illegal actions', () => {
 The rules for each phase are below. "Gain" means `score(after) − score(before)` with the rival's own weights.
 - **`roll`:** roll.
 - **`chooseSide`:** for each side, work out `−(passing fees + rent on landing)`. Add `max(0, buy gain at list price)` when the landing space is unowned and affordable. Pick the higher total, with a tie going to A.
-- **`buy`:** buy if the gain is above `buyMargin` and `onlyZone` allows the lot. Otherwise decline. `onlyZone` blocks stations and every lot outside its zone.
+- **`buy`:** buy if the gain is above `buyMargin` and `onlyZone` allows the lot. Otherwise decline. `onlyZone` blocks the lots of the other three zones; stations and mixed lots stay allowed, or the test bot goes bankrupt and its check proves nothing.
 - **`auction`:**
   1. Take `value` as the gain from owning the space at a price of 0.
-  2. The bid is `floor(min(value × bidShade, cash) / 10) × 10`.
-  3. Bid 0 if that is under 10, or if `onlyZone` blocks the space.
+  2. The ceiling is `floor(min(value × bidShade, cash) / 10) × 10`. The bid is the highest $10 step at or below it whose gain at that price is above `buyMargin`, so a rival never bids money it would not safely spend (changed during Task 10).
+  3. Bid 0 if no step of at least $10 qualifies, or if `onlyZone` blocks the space.
 - **`pay`:**
   - If the cash covers the payment, pay.
   - If `cash + liquidationValue < amount`, go bankrupt.
@@ -1156,7 +1160,7 @@ The rules for each phase are below. "Gain" means `score(after) − score(before)
   4. Otherwise end the turn.
 - **`trade`** (as the target): Task 11. Until then, reject with "Not now."
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/ai/decide.test.ts
@@ -1201,10 +1205,10 @@ it('always returns a legal action', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai/decide.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `decide.ts`.**
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS. If the cash-squeeze test fails, check the reserve calculation: condo level 3 on a 100 lot charges $300, and after buying the lot the Builder would have $20 left.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival decisions for every phase"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai/decide.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `decide.ts`.**
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS. If the cash-squeeze test fails, check the reserve calculation: condo level 3 on a 100 lot charges $300, and after buying the lot the Builder would have $20 left.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival decisions for every phase"`.
 
 ---
 
@@ -1224,7 +1228,7 @@ it('always returns a legal action', () => {
 These rules are pinned. `them` is the other side of the offer.
 - **Gains.** `Δme` and `Δthem` are score changes from `applyTrade` on a clone. Δme uses `w`; Δthem uses `weightsFor(v, them)`.
 - **The answer, checked in this order:**
-  1. If `them` has a net worth of at least 80% of the target and Δthem > 0, reject. The reason is `"You are too close to winning."` when `them` is the human, and `"<Name> is too close to winning."` otherwise.
+  1. If `them` has a net worth of at least 80% of the target and the trade helps them (Δthem > 0, or their net worth rises, since net worth is what wins), reject. The reason is `"You are too close to winning."` when `them` is the human, and `"<Name> is too close to winning."` otherwise.
   2. If `Δme − envy × Δthem < tradeMargin` and the offer gives `them` a whole district they didn't hold, reject. The reason is `"That would complete your <District name>."` for the human, and `"That would complete <Name>'s <District name>."` otherwise.
   3. If `Δme − envy × Δthem < tradeMargin`, reject with `"That isn't worth it to me."`.
   4. Otherwise accept with `"Deal."`.
@@ -1233,10 +1237,13 @@ These rules are pinned. `them` is the other side of the offer.
   - The candidates are each of their spaces with no building, offered for cash at 1.0×, 1.25×, 1.5×, 2.0×, 2.5× and 3.0× list price (rounded to $10, and affordable while staying at or above the reserve). Also each 1-for-1 swap of one of my spaces with no building for theirs, plus cash of 0, ±50 or ±100.
   - With `proposeEvery: 'setOnly'`, only consider candidates that give me a whole district or a new split pair.
   - Keep the candidates where `Δme > tradeMargin` and `evaluateOffer(v, them, o, weightsFor(v, them)).accept` holds. Return the one with the greatest Δme, with the cheapest cash winning a tie.
+  - Skip any candidate where `them` has a net worth of at least 80% of the target and the trade helps them in the same sense, so rivals don't offer what they would refuse.
+  - Swap cash is positive when the proposer pays. The reserve rule covers every offer where the proposer pays, judged before the trade.
+  - With `onlyZone` set, never ask for a space it blocks (see Task 10).
   - Return null if there are none.
 - **Where it runs.** In `decide`'s `manage` step, a non-null `findOffer` result is proposed before any build. The per-lap limit stops it repeating, because `findOffer` skips targets already offered to this lap.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/ai/trade.test.ts
@@ -1273,9 +1280,9 @@ it('a rival answering a trade returns respondTrade with the reason', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai/trade.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `trade.ts`** and wire it into `decide.ts`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai/trade.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `trade.ts`** and wire it into `decide.ts`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
 
   This worked example is for checking the Trader test.
   - **The Trader's gain from lot 10 at price P:** −(P − 100) in net worth, +(300 − 80) for the set bonus minus the near-set bonus it loses, and about +26 in income (rent 20 → 60 per landing, × 3/56 × 12). That is about 346 − P.
@@ -1283,7 +1290,7 @@ it('a rival answering a trade returns respondTrade with the reason', () => {
   - **The result:** the first candidate that satisfies both sides is P = 250, and there the Trader's own gain is about 96, above 30.
 
   If the test fails, print both gains for each candidate price and compare them with these figures.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival trade offers and reasoned answers"`.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival trade offers and reasoned answers"`.
 
 ---
 
@@ -1316,7 +1323,7 @@ The driver works like this:
 4. Stop at `over`, or when `round > maxRounds` (reason `timeout`, winner null).
 5. If more than 500 actions happen inside one turn, throw `Error('stuck: ' + setupCode)`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/sim/play.test.ts
@@ -1338,20 +1345,20 @@ it('records builds and the halfway leader', () => {
 }, 60_000);
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/sim/play.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `play.ts`.**
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run tests/sim/play.test.ts`. Expected: PASS.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/sim/play.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `play.ts`.**
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run tests/sim/play.test.ts`. Expected: PASS.
   - An `IllegalAction` thrown from `applyAction` is a rival bug. Fix it in `decide`, never by loosening `isLegal`.
   - A `stuck` error points to a rival repeating an action. Look first at trades and at mortgage/unmortgage loops.
   - If one game takes longer than 3 seconds, profile `score`. Cloning the view for each candidate is the likely cost, so cut the candidate set before optimising the cloning.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: whole-game driver for rival-only games"`.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: whole-game driver for rival-only games"`.
 
 ---
 
 ### Task 13: Balance metrics and the `npm run sim` command
 
 **Files:**
-- Create: `src/sim/metrics.ts`, `src/sim/cli.ts`
+- Create: `src/sim/metrics.ts`, `src/sim/plan.ts`, `src/sim/worker.ts`, `src/sim/cli.ts`
 - Test: `tests/sim/metrics.test.ts`
 
 **Interfaces:**
@@ -1378,11 +1385,13 @@ Check names are `style share: <style>`, `building usage: <id>`, `building share:
 - `timeouts / games` is below 0.02.
 
 The command is `npm run sim -- --games 2000 --zone-games 500 --length medium --seed-start 1 [--json sim-results/<name>.json]`.
-- **Main games.** Game i uses seed `seed-start + i`. Its seats are the three styles plus one more style, chosen from `createRng(seed)` and placed in a shuffled order.
+- **Main games.** Game i uses seed `seed-start + i`. Its seats are the three styles plus one more style, chosen and shuffled with a random stream derived from the seed but separate from the game's own, so that seating doesn't depend on the board.
 - **Zone games.** For each zone, play `zone-games` games with seat 0 as `{ style: 'builder', onlyZone: zone }` and the other three seats one of each style. The seeds are `seed-start + 100000 + i`.
-- **Output.** Print a table of every check with its value, limit and PASS or FAIL, then the average rounds and the total time taken. If `--json` is given, write the summaries and checks there. Exit with code 1 if any check fails.
+- **Output.** Print a table of every check with its value, limit and PASS or FAIL, then the average rounds and the total time taken. If `--json` is given, write the summaries and checks there. Exit with code 1 if any check fails, and 2 on an error or bad argument.
+- **Parallel games.** Games run in child processes, by default on half the logical processors (`--workers N` overrides). Results don't depend on the number of workers.
+- **No data.** A rate with nothing to divide by fails its check. `--zone-games 0` leaves the zone checks out and says so.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/sim/metrics.test.ts
@@ -1416,11 +1425,11 @@ it('flags each failing check', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/sim/metrics.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `metrics.ts` and `cli.ts`.** Parse the arguments by hand with `process.argv`.
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
-- [ ] **Step 5: Smoke-run the command.** Run `npm run sim -- --games 40 --zone-games 10`. Expected: the table prints and the process exits 0 or 1. Failing checks are fine at this stage.
-- [ ] **Step 6: Commit** with `git add src tests && git commit -m "feat: balance metrics and sim command"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/sim/metrics.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `metrics.ts` and `cli.ts`.** Parse the arguments by hand with `process.argv`.
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS.
+- [x] **Step 5: Smoke-run the command.** Run `npm run sim -- --games 40 --zone-games 10`. Expected: the table prints and the process exits 0 or 1. Failing checks are fine at this stage.
+- [x] **Step 6: Commit** with `git add src tests && git commit -m "feat: balance metrics and sim command"`.
 
 ---
 
@@ -1432,8 +1441,8 @@ it('flags each failing check', () => {
 
 **Interfaces:** No signature changes. Only numbers in the four tuning files may change. If a check can't pass by changing numbers, stop and report it rather than changing rules.
 
-- [ ] **Step 1: Take a baseline.** Run `npm run sim -- --games 2000 --zone-games 500 --json sim-results/baseline.json`. Record the run time. If it is over 15 minutes, first reduce the cost of rival candidate evaluation in `decide` (Task 12, Step 4) and commit that separately.
-- [ ] **Step 2: Change one knob at a time** for whichever check failed, using the table below. Re-run with `--games 500 --zone-games 150` while iterating, and keep a line per run in the report: the change, then the check values.
+- [x] **Step 1: Take a baseline.** Run `npm run sim -- --games 2000 --zone-games 500 --json sim-results/baseline.json`. Record the run time. If it is over 15 minutes, first reduce the cost of rival candidate evaluation in `decide` (Task 12, Step 4) and commit that separately.
+- [x] **Step 2: Change one knob at a time** for whichever check failed, using the table below. Re-run with `--games 500 --zone-games 150` while iterating, and keep a line per run in the report: the change, then the check values.
 
 | Failing check | Knobs to try first |
 |---|---|
@@ -1445,8 +1454,41 @@ it('flags each failing check', () => {
 | Halfway leader wins above 70% | Lower the rent factors at level 3, raise `stationRent`, or make events stronger |
 | Timeouts at 2% or more | Raise `rentFactor` at all levels, or lower `targets.medium` |
 
-- [ ] **Step 3: Confirm the final run.** Run `npm run sim -- --games 2000 --zone-games 500 --json sim-results/final.json`. Expected: every check PASS and exit code 0.
-- [ ] **Step 4: Run the short and long lengths.** Run `npm run sim -- --games 500 --zone-games 0 --length short`, then the same with `--length long`. Record the average rounds for each in the report. No pass threshold applies; Plan 2 converts these to minutes.
-- [ ] **Step 5: Run the full test suite.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS. Rent tests that pin numbers from Task 4 will fail when `buildings.ts` values change. Update the expected values in those tests to the new numbers, keeping each test's scenario the same.
-- [ ] **Step 6: Write the balance report.** It records the final value of every check, the average rounds for each length, the changes made and why, and the run time.
-- [ ] **Step 7: Commit** with `git add src tests docs/balance && git commit -m "balance: tune numbers to pass all simulator checks"`.
+- [x] **Step 3: Confirm the final run.** Run `npm run sim -- --games 2000 --zone-games 500 --json sim-results/final.json`. Expected: every check PASS and exit code 0.
+- [x] **Step 4: Run the short and long lengths.** Run `npm run sim -- --games 500 --zone-games 0 --length short`, then the same with `--length long`. Record the average rounds for each in the report. No pass threshold applies; Plan 2 converts these to minutes.
+- [x] **Step 5: Run the full test suite.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS. Rent tests that pin numbers from Task 4 will fail when `buildings.ts` values change. Update the expected values in those tests to the new numbers, keeping each test's scenario the same.
+- [x] **Step 6: Write the balance report.** It records the final value of every check, the average rounds for each length, the changes made and why, and the run time.
+- [x] **Step 7: Commit** with `git add src tests docs/balance && git commit -m "balance: tune numbers to pass all simulator checks"`.
+
+---
+
+### Task 15: README and CLAUDE.md
+
+**Files:**
+- Create: `README.md`, `CLAUDE.md`
+
+**Interfaces:** None. These are documentation, describing what Tasks 1–14 actually built. Read the code and `docs/balance/` for facts, and don't copy the plan's intentions where the code differs.
+
+`README.md` is written for someone working on the code. It has these sections, in this order:
+1. **What this is.** Two or three sentences: a Monopoly-inspired property game against computer rivals, where building choices interact with neighbours. Plan 1 delivers the rules, rivals and balance simulator; the browser screens are Plan 2.
+2. **Requirements.** Node 18 or later, and npm.
+3. **Getting started.** `npm install`, `npm test`, `npm run typecheck`.
+4. **Balance simulator.** `npm run sim` with its flags (`--games`, `--zone-games`, `--length`, `--seed-start`, `--json`), what the checks mean, and that the exit code is 1 when any check fails. Link the latest report in `docs/balance/`.
+5. **Project layout.** One line per folder under `src/` (`engine`, `ai`, `sim`) and per key file, taken from the actual tree.
+6. **Design documents.** Links to the spec, this plan and the balance report.
+
+`CLAUDE.md` holds the rules future sessions must follow. Each is one line, with a short reason where it isn't obvious:
+- The spec (`docs/superpowers/specs/2026-12-16-property-tycoon-design.md`) is the authority; plans argue from it.
+- The engine is pure: `applyAction` clones once, and handlers mutate only that draft. `GameState` stays plain JSON, because saving and replaying depend on it.
+- All randomness goes through `src/engine/rng.ts`. No `Math.random` under `src/`, because setup codes and replays depend on it.
+- Rivals see only `viewFor(state, seat)`: no dice state and no other player's sealed bids, because the spec forbids rivals that appear to cheat.
+- Balance numbers live only in `tuning.ts`, `buildings.ts`, `events.ts` and `src/ai/styles.ts`. After changing them, re-run `npm run sim` and update the balance report.
+- Original names and wording only; nothing from Monopoly's branding.
+- Node 18 is the target, so keep `vitest@^2` and `typescript@^5`; Vite 7 and Vitest 4 need Node 20.
+- Work test first. Run `npx vitest run && npx tsc --noEmit` before every commit.
+- Use `src/engine/testing.ts` helpers (`testState`, `give`, `place`, `forceDice`) in tests rather than building states by hand.
+
+- [x] **Step 1: Read the actual tree and scripts.** Run `git ls-files src tests docs` and read `package.json` and `src/sim/cli.ts` (for the flags), so that both files describe what exists.
+- [x] **Step 2: Write `README.md` and `CLAUDE.md`** with the content above.
+- [x] **Step 3: Check every command in them.** Run each command the README names (`npm test`, `npm run typecheck`, and `npm run sim -- --games 20 --zone-games 5`). Expected: they run as described.
+- [x] **Step 4: Commit** with `git add README.md CLAUDE.md && git commit -m "docs: README and CLAUDE.md"`.

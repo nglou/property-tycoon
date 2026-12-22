@@ -2,7 +2,7 @@
 
 Working title, taken from the folder name. Status: approved by the user, 21 Dec 2026.
 
-Everything here was agreed in conversation. Some items were first proposed by Claude to fill gaps; the user reviewed each of them on 21 Dec 2026 and kept them all. All money amounts are starting values, to be tuned by simulation (see "Balance").
+Everything here was agreed in conversation. Some items were first proposed by Claude to fill gaps; the user reviewed each of them on 21 Dec 2026 and kept them all. All money amounts are starting values, to be tuned by simulation (see "Balance"). The first tuning changed the GO payment, station rent and the Skyscraper's description below; the user accepted these on 22 Dec 2026.
 
 ## Intent
 
@@ -96,7 +96,7 @@ Everyone starts with $1,500.
 1. Collect per-turn income from industrial buildings.
 2. Roll two dice.
 3. If the roll carries the player into a split, choose a side. The choice comes after the roll, with both landing spaces and their costs shown. No choice is offered if the roll stops before the split. The player then stays on that side until the paths rejoin.
-4. Move. Passing or landing on GO pays $200.
+4. Move. Passing or landing on GO pays $400.
 5. Resolve the landing space: buy or auction, pay rent, or draw a city event.
 6. Manage: build, sell buildings, mortgage, or propose trades. Also allowed before rolling.
 7. End the turn. The win check happens here.
@@ -105,11 +105,11 @@ Doubles give one extra roll, at most once per turn. There is no jail and there a
 
 ## Property
 
-**Buying.** Landing on an unowned lot or station offers it at list price. Declining starts an auction open to everyone, including the player who declined. If nobody bids, it stays unowned.
+**Buying.** Landing on an unowned lot or station offers it at list price. The player may first mortgage spaces they own to raise the cash (agreed with the user on 22 Dec 2026). Declining starts an auction open to everyone, including the player who declined. If nobody bids, it stays unowned.
 
 **Rent.** Lot rent = base rent x building factor x (1 + sum of bonuses and penalties), never below zero. Bonuses add together rather than multiplying. City events then multiply the result. A lot without a building charges its base rent, doubled when the owner holds the whole district.
 
-**Stations.** Rent is $25, $50, $100 or $200 for one to four owned. Every lot beside a station gets +20% rent. Stations cannot be built on.
+**Stations.** Rent is $15, $30, $60 or $120 for one to four owned. Every lot beside a station gets +20% rent. Stations cannot be built on.
 
 **Mortgages.** Only lots without a building, and stations, can be mortgaged. Pays half the list price. A mortgaged space earns nothing. Lifting it costs the amount received plus 10%.
 
@@ -138,7 +138,7 @@ The pool. The examples shown in conversation are included. Percentages are per l
 | Industrial | Recycling plant | Low | Small per-turn income. Cancels factory penalties on its neighbours. Low rent. |
 | Offices | Small office | Medium | High rent. No conditions. |
 | Offices | Business park | High | High rent, +10% for each neighbouring office building. |
-| Offices | Skyscraper | Very high | Highest rent in the game. No bonuses from neighbouring buildings. |
+| Offices | Skyscraper | Very high | Highest basic rent in the game. No bonuses from neighbouring buildings. |
 | Offices | Hotel | High | High rent, +15% for each neighbouring station or mall building. |
 
 A park does not count as a residential building for other buildings' bonuses.
