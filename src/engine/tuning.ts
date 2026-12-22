@@ -7,6 +7,6 @@ export const TUNING = {
   priceTiers: { res: [80, 120, 160], ind: [80, 120, 160], mall: [200, 260, 320], off: [220, 280, 340], road1: [100, 140], road2: [160, 220] },
   priceJitterSteps: 2,                     // price = tier + randInt(-2, 2) × 10
   mortgageRate: 0.5, unmortgageInterestPct: 10, sellBackRate: 0.5,   // whole percent, so unmortgage cost is exact
-  eventRounds: 5, buildsPerTurn: 1, auctionMinBid: 10,
+  eventRounds: 5, buildsPerTurn: 1, auctionMinBid: 10, auctionBidStep: 10,
   nearTargetShare: 0.8, logLimit: 50,
 } as const;

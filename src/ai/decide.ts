@@ -72,11 +72,17 @@ function wantsToBuy(v: GameState, p: PlayerId, w: Weights, spaceId: number): boo
   return gain !== null && gain > w.buyMargin;
 }
 
+/** The highest bid, up to the shaded value and the cash in hand, that leaves a gain worth buying for; 0 when none does. */
 function bidFor(v: GameState, p: PlayerId, w: Weights, spaceId: number): number {
   if (!allowsSpace(v, w, spaceId)) return 0;
-  const value = gainFromOwning(v, p, w, score(v, p, w), spaceId, 0);
-  const amount = Math.floor(Math.min(value * w.bidShade, v.players[p]!.cash) / 10) * 10;
-  return amount < TUNING.auctionMinBid ? 0 : amount;
+  const { auctionBidStep: step, auctionMinBid } = TUNING;
+  const before = score(v, p, w);
+  const value = gainFromOwning(v, p, w, before, spaceId, 0);
+  const ceiling = Math.floor(Math.min(value * w.bidShade, v.players[p]!.cash) / step) * step;
+  for (let amount = ceiling; amount >= auctionMinBid; amount -= step) {
+    if (gainFromOwning(v, p, w, before, spaceId, amount) > w.buyMargin) return amount;
+  }
+  return 0;
 }
 
 const ownedSpaces = (v: GameState, p: PlayerId): number[] =>

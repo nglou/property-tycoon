@@ -3,6 +3,7 @@ import type { Action, GameState, PlayerId, Style } from '../../src/engine/types'
 import type { Weights } from '../../src/ai/styles';
 import { decide } from '../../src/ai/decide';
 import { NEUTRAL_WEIGHTS, STYLE_WEIGHTS, weightsFor } from '../../src/ai/styles';
+import { score } from '../../src/ai/value';
 import { viewFor } from '../../src/ai/view';
 import { actorOf, applyAction, isLegal, newGame } from '../../src/engine/game';
 import { give, place, testState } from '../../src/engine/testing';
@@ -156,6 +157,48 @@ describe('bidding', () => {
     expect((action as { amount: number }).amount).toBeGreaterThan(0);
     expect(isLegal(viewFor(s, 1), 1, action)).toBeNull();
     expect(isLegal(s, 1, action)).toBeNull();
+  });
+});
+
+describe('bidding with the reserve in mind', () => {
+  const STYLES = ['hoarder', 'builder', 'trader'] as const;
+  const CEILING = { hoarder: 100, builder: 90, trader: 80 }; // the shaded value of lot 9 here, in whole $10 steps
+
+  /** Lot 9 is on offer at $100, and an opponent's space 13 charges $300. */
+  const squeeze = (cash: number): GameState => {
+    const s = turnOf1({ kind: 'buy', spaceId: 9 }); give(s, 3, 13, 'condo', 3); s.players[1]!.cash = cash;
+    return s;
+  };
+  const bidAfterDeclining = (s: GameState, style: Style): number =>
+    (d(applyAction(s, 1, { type: 'decline' }), 1, style) as { amount: number }).amount;
+  const gainAt = (s: GameState, style: Style, price: number): number => {
+    const after = structuredClone(s); give(after, 1, 9); after.players[1]!.cash -= price;
+    return score(after, 1, STYLE_WEIGHTS[style]) - score(s, 1, STYLE_WEIGHTS[style]);
+  };
+
+  it.each(STYLES.flatMap(style => [105, 120, 150].map(cash => [style, cash] as const)))('the %s with $%i bids only what it can spare', (style, cash) => {
+    const s = squeeze(cash);
+    expect(d(s, 1, style)).toEqual({ type: 'decline' });
+    const amount = bidAfterDeclining(s, style);
+    expect(amount).toBeLessThan(CEILING[style]);
+    if (amount > 0) expect(gainAt(s, style, amount)).toBeGreaterThan(STYLE_WEIGHTS[style].buyMargin);
+    // The next step up is not worth it, so this is the highest such bid.
+    expect(gainAt(s, style, amount + 10)).toBeLessThanOrEqual(STYLE_WEIGHTS[style].buyMargin);
+  });
+
+  it.each(STYLES)('the %s with plenty of cash bids up to its ceiling', style => {
+    expect(bidAfterDeclining(squeeze(1500), style)).toBe(CEILING[style]);
+  });
+
+  it.each(STYLES)('the %s never bids list price for a lot it declined', style => {
+    let declined = 0;
+    for (let cash = 0; cash <= 600; cash += 5) {
+      const s = squeeze(cash);
+      if (d(s, 1, style).type !== 'decline') continue;
+      declined += 1;
+      expect(bidAfterDeclining(s, style)).toBeLessThan(100);
+    }
+    expect(declined).toBeGreaterThan(0);
   });
 });
 
