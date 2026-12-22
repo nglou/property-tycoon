@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** Tasks 1–9 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine is complete. Next is Task 10 (rival decisions).
+**Status (22 Dec 2026):** Tasks 1–10 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine is complete. Next is Task 11 (rival trading).
 
 ## Global Constraints
 
@@ -1045,7 +1045,7 @@ it('Review Focus 3: selling a lot mid-debt settles the debt and resumes the turn
 **Interfaces:**
 - Consumes: the engine (Tasks 1–8)
 - Produces:
-  - `viewFor(s: GameState, p: PlayerId): GameState`. It returns a deep clone with `rng = { s: 0 }`, no `forcedDice`, and in an auction only the viewer's own bid kept in `bids`.
+  - `viewFor(s: GameState, p: PlayerId): GameState`. It returns a deep clone with `rng = { s: 0 }`, `setup.seed = 0`, no `forcedDice`, and in an auction only the viewer’s own bid kept in `bids` and other players who have already bid left out of `bidders`.
   - `interface Weights`, `STYLE_WEIGHTS: Record<Style, Weights>`, `NEUTRAL_WEIGHTS: Weights`, and `weightsFor(s: GameState, p: PlayerId): Weights` (the style's weights, or neutral for the human)
   - `landingChance(spaceId: number): number`
   - `expectedIncomePerRound(v: GameState, p: PlayerId): number`
@@ -1145,8 +1145,8 @@ The rules for each phase are below. "Gain" means `score(after) − score(before)
 - **`buy`:** buy if the gain is above `buyMargin` and `onlyZone` allows the lot. Otherwise decline. `onlyZone` blocks stations and every lot outside its zone.
 - **`auction`:**
   1. Take `value` as the gain from owning the space at a price of 0.
-  2. The bid is `floor(min(value × bidShade, cash) / 10) × 10`.
-  3. Bid 0 if that is under 10, or if `onlyZone` blocks the space.
+  2. The ceiling is `floor(min(value × bidShade, cash) / 10) × 10`. The bid is the highest $10 step at or below it whose gain at that price is above `buyMargin`, so a rival never bids money it would not safely spend (changed during Task 10).
+  3. Bid 0 if no step of at least $10 qualifies, or if `onlyZone` blocks the space.
 - **`pay`:**
   - If the cash covers the payment, pay.
   - If `cash + liquidationValue < amount`, go bankrupt.
@@ -1158,7 +1158,7 @@ The rules for each phase are below. "Gain" means `score(after) − score(before)
   4. Otherwise end the turn.
 - **`trade`** (as the target): Task 11. Until then, reject with "Not now."
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // tests/ai/decide.test.ts
@@ -1203,10 +1203,10 @@ it('always returns a legal action', () => {
 });
 ```
 
-- [ ] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai/decide.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement `decide.ts`.**
-- [ ] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS. If the cash-squeeze test fails, check the reserve calculation: condo level 3 on a 100 lot charges $300, and after buying the lot the Builder would have $20 left.
-- [ ] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival decisions for every phase"`.
+- [x] **Step 2: Run the tests and confirm they fail.** Run `npx vitest run tests/ai/decide.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement `decide.ts`.**
+- [x] **Step 4: Run the tests and confirm they pass.** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS. If the cash-squeeze test fails, check the reserve calculation: condo level 3 on a 100 lot charges $300, and after buying the lot the Builder would have $20 left.
+- [x] **Step 5: Commit** with `git add src tests && git commit -m "feat: rival decisions for every phase"`.
 
 ---
 
