@@ -7,6 +7,7 @@ import { HUMAN_NAME, RIVAL_NAMES } from './names';
 import { createRng, pick, randInt, shuffle } from './rng';
 import { generateBoard, splitEntered, walk } from './board';
 import { rentFor, turnIncome } from './rent';
+import { liquidationValue, netWorth } from './worth';
 import { addLog } from './log';
 import { queuePayment, settlePayments } from './payments';
 import { bid, build, buy, decline, mortgage, propertyReason, sell, unmortgage } from './property';
@@ -73,8 +74,18 @@ export function isLegal(s: GameState, actor: PlayerId, a: Action): string | null
     case 'sell':
     case 'mortgage':
     case 'unmortgage': return propertyReason(s, actor, a);
+    case 'pay':
+    case 'bankrupt': return s.phase.kind === 'pay' ? debtReason(s, actor, a.type) : wrongPhase;
     default: return wrongPhase;
   }
+}
+
+/** Both are judged on the first queued payment alone. */
+function debtReason(s: GameState, actor: PlayerId, type: 'pay' | 'bankrupt'): string | null {
+  const { amount } = s.payments[0]!;
+  const { cash } = s.players[actor]!;
+  if (type === 'pay') return cash >= amount ? null : 'cash';
+  return cash + liquidationValue(s, actor) < amount ? null : 'can still pay';
 }
 
 /** Returns the next state; throws IllegalAction when the action is not legal. */
@@ -93,6 +104,8 @@ export function applyAction(s: GameState, actor: PlayerId, a: Action): GameState
     case 'sell': sell(d, actor, a.spaceId); break;
     case 'mortgage': mortgage(d, actor, a.spaceId); break;
     case 'unmortgage': unmortgage(d, actor, a.spaceId); break;
+    case 'pay': settlePayments(d, (d.phase as Extract<Phase, { kind: 'pay' }>).then); break;
+    case 'bankrupt': declareBankruptcy(d, actor, d.payments[0]!.to); break;
     default: throw new Error(`no handler for action ${a.type}`);
   }
   return d;
@@ -177,11 +190,53 @@ export function afterLanding(d: GameState): void {
 
 function endTurn(d: GameState): void {
   checkWin(d);
-  nextTurn(d);
+  if (d.phase.kind !== 'over') nextTurn(d);
 }
 
-/** Stub until Task 7. */
-function checkWin(_d: GameState): void {}
+/** Hands everything to the creditor (null = the bank), then ends the game or the debtor's turn. */
+export function declareBankruptcy(d: GameState, debtor: PlayerId, creditor: PlayerId | null): void {
+  const player = d.players[debtor]!;
+  const payee = creditor === null ? null : d.players[creditor]!;
+  const { cash } = player;
+  d.holdings.forEach((holding, spaceId) => {
+    if (holding.owner !== debtor) return;
+    if (creditor === null) d.holdings[spaceId] = { owner: null, mortgaged: false, building: null, level: 0 };
+    else holding.owner = creditor;
+  });
+  if (payee) payee.cash += cash;
+  player.cash = 0;
+  player.bankrupt = true;
+  d.payments = [];
+  addLog(d, debtor, `${player.name} went bankrupt to ${payee ? payee.name : 'the bank'} and handed over $${cash}.`);
+
+  checkWin(d);
+  if (d.phase.kind !== 'over') nextTurn(d);
+}
+
+/** Sets the phase to `over` if the game has ended; otherwise leaves it alone. */
+export function checkWin(d: GameState): void {
+  const human = d.humanSeat === null ? null : d.players[d.humanSeat]!;
+  if (human?.bankrupt) {
+    d.phase = { kind: 'over', winner: null, reason: 'humanBankrupt' };
+    addLog(d, null, `${human.name} went bankrupt, so the game is over with no winner.`);
+    return;
+  }
+  // Seat order from the current player, so that the first of equals wins a tie.
+  const remaining = d.players
+    .map((_, i) => (d.current + i) % d.players.length)
+    .filter(id => !d.players[id]!.bankrupt);
+  if (remaining.length === 1) {
+    win(d, remaining[0]!, 'lastStanding', 'as the last player standing');
+    return;
+  }
+  const richest = remaining.reduce((best, id) => (netWorth(d, id) > netWorth(d, best) ? id : best));
+  if (netWorth(d, richest) >= d.target) win(d, richest, 'target', 'by reaching the net worth target');
+}
+
+function win(d: GameState, winner: PlayerId, reason: 'target' | 'lastStanding', how: string): void {
+  d.phase = { kind: 'over', winner, reason };
+  addLog(d, winner, `${d.players[winner]!.name} won the game ${how}.`);
+}
 
 /** Passes the turn to the next seat still in the game. */
 export function nextTurn(d: GameState): void {
