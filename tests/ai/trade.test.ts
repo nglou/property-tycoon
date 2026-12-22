@@ -10,6 +10,7 @@ import { actorOf, applyAction, isLegal, newGame } from '../../src/engine/game';
 import { give, testState } from '../../src/engine/testing';
 import { rentFor } from '../../src/engine/rent';
 import { applyTrade, validateOffer } from '../../src/engine/trade';
+import { netWorth } from '../../src/engine/worth';
 
 const o = (x: Partial<TradeOffer>): TradeOffer => ({ from: 0, to: 2, giveCash: 0, giveSpaces: [], getCash: 0, getSpaces: [], ...x });
 
@@ -152,6 +153,23 @@ describe('finding an offer', () => {
     s.players[3]!.cash = 699; expect(find(s, 3)).toBeNull();
   });
 
+  it('adds cash to a swap only from above the reserve', () => {
+    const s = nearSet(); give(s, 3, 12); give(s, 1, 20); give(s, 2, 14, 'condo', 3); // the Trader keeps $450 back
+    s.board.spaces[12]!.price = 120;
+    const swap = { to: 1, giveSpaces: [12], getSpaces: [10] };
+    s.players[3]!.cash = 500; expect(find(s, 3)).toMatchObject({ ...swap, giveCash: 50 });
+    s.players[3]!.cash = 499; expect(find(s, 3)).toBeNull(); // the Hoarder wants the $50
+    give(s, 1, 11); s.players[1]!.cash = 0; // now lot 12 alone will do, and there is no cash to ask for
+    expect(find(s, 3)).toMatchObject({ ...swap, giveCash: 0, getCash: 0 });
+    s.players[3]!.cash = 449; expect(find(s, 3)).toMatchObject({ ...swap, giveCash: 0, getCash: 0 }); // even from below the reserve
+  });
+
+  it.each([['the human', 0], ['a rival', 1]] as const)('makes no offer that helps %s near the target', (_, holder) => {
+    const s = nearSet(); give(s, holder, 10);
+    s.players[holder]!.cash = 7899; expect(find(s, 3)).toMatchObject({ to: holder, getSpaces: [10] });
+    s.players[holder]!.cash = 7900; expect(find(s, 3)).toBeNull(); // with the lot, 80% of the target
+  });
+
   it('swaps when it can’t afford to buy', () => {
     const s = poorWithSpare(); give(s, 1, 11); give(s, 1, 13); // lot 12 completes a district for the Hoarder too
     const offer = find(s, 3)!;
@@ -251,8 +269,10 @@ function slowFindOffer(v: GameState, me: PlayerId, w: Weights): TradeOffer | nul
     if (offer.giveCash > 0 && v.players[me]!.cash - offer.giveCash < reserve) continue;
     const after = structuredClone(v); applyTrade(after, offer);
     if (w.proposeEvery === 'setOnly' && !sets(after).some(id => !sets(v).includes(id)) && pairs(after) <= pairs(v)) continue;
+    const theirW = weightsFor(v, offer.to);
+    if (netWorth(v, offer.to) >= 0.8 * v.target && score(after, offer.to, theirW) > score(v, offer.to, theirW)) continue;
     const gain = score(after, me, w) - score(v, me, w);
-    if (gain <= w.tradeMargin || !evaluateOffer(v, offer.to, offer, weightsFor(v, offer.to)).accept) continue;
+    if (gain <= w.tradeMargin || !evaluateOffer(v, offer.to, offer, theirW).accept) continue;
     const paid = offer.giveCash - offer.getCash;
     if (best === null || gain > best.gain + 1e-6 || (gain > best.gain - 1e-6 && paid < best.paid)) best = { offer, gain, paid };
   }

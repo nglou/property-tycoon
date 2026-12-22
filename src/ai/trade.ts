@@ -30,13 +30,17 @@ function afterTrade(v: GameState, o: TradeOffer): GameState {
 const completedDistrict = (v: GameState, after: GameState, p: PlayerId): District | undefined =>
   v.board.districts.find(({ id }) => districtOwner(after, id) === p && districtOwner(v, id) !== p);
 
+/** Whether a trade that raises the player's score by the gain would help someone near the target. */
+const helpsNearTarget = (v: GameState, p: PlayerId, gain: number): boolean =>
+  gain > 0 && netWorth(v, p) >= TUNING.nearTargetShare * v.target;
+
 function answer(v: GameState, me: PlayerId, o: TradeOffer, w: Weights, after: GameState, gainOf: GainOf): Answer {
   const them = me === o.from ? o.to : o.from;
   const { name } = v.players[them]!;
   const isHuman = them === v.humanSeat;
   const theirGain = gainOf(them, weightsFor(v, them));
 
-  if (theirGain > 0 && netWorth(v, them) >= TUNING.nearTargetShare * v.target) {
+  if (helpsNearTarget(v, them, theirGain)) {
     return { accept: false, reason: `${isHuman ? 'You are' : `${name} is`} too close to winning.` };
   }
   if (gainOf(me, w) - w.envy * theirGain >= w.tradeMargin) return { accept: true, reason: 'Deal.' };
@@ -102,8 +106,10 @@ export function findOffer(v: GameState, me: PlayerId, w: Weights): TradeOffer | 
 
       const offer = { ...spacesOnly, ...cashOnly };
       if (validateOffer(v, offer) !== null) continue;
-      const theirAnswer = answer(v, to, offer, weightsFor(v, to), after, (p, weights) => score(after, p, weights, rentsAfter) - scores[p]!);
-      if (theirAnswer.accept) best = { offer, gain, paid };
+      const gainOf: GainOf = (p, weights) => score(after, p, weights, rentsAfter) - scores[p]!;
+      const theirWeights = weightsFor(v, to);
+      if (helpsNearTarget(v, to, gainOf(to, theirWeights))) continue;
+      if (answer(v, to, offer, theirWeights, after, gainOf).accept) best = { offer, gain, paid };
     }
   }
   return best && best.offer;
