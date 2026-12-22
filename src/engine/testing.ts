@@ -73,3 +73,12 @@ export function give(s: GameState, p: PlayerId, spaceId: number, building?: Buil
 export function setEvent(s: GameState, id: EventId | null): void {
   s.event = id === null ? null : { id, endsAfterRound: s.round + TUNING.eventRounds };
 }
+
+/** Queues dice rolls to be used before the rng. */
+export function forceDice(s: GameState, ...rolls: [number, number][]): void {
+  s.forcedDice = [...(s.forcedDice ?? []), ...rolls];
+}
+
+export function place(s: GameState, p: PlayerId, spaceId: number): void {
+  s.players[p]!.position = spaceId;
+}

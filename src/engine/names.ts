@@ -1,4 +1,4 @@
-import type { Zone } from './types';
+import type { Style, Zone } from './types';
 
 export const DISTRICT_NAMES: Record<Zone | 'mixed', string[]> = {
   res: ['Willow Close', 'Maple Row', 'Birch Lane', 'Rowan Gardens', 'Hazel Court', 'Linden Walk'],
@@ -10,3 +10,6 @@ export const DISTRICT_NAMES: Record<Zone | 'mixed', string[]> = {
 
 export const STATION_NAMES = ['North Station', 'East Station', 'South Station', 'West Station'];
 export const EVENT_SPACE_NAME = 'City Hall';
+
+export const HUMAN_NAME = 'You';
+export const RIVAL_NAMES: Record<Style, string> = { hoarder: 'The Hoarder', builder: 'The Builder', trader: 'The Trader' };
