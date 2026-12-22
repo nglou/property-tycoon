@@ -11,6 +11,7 @@ import { liquidationValue, netWorth } from './worth';
 import { addLog } from './log';
 import { queuePayment, settlePayments } from './payments';
 import { bid, build, buy, decline, mortgage, propertyReason, sell, unmortgage } from './property';
+import { proposeTrade, respondTrade, tradeReason } from './trade';
 
 export class IllegalAction extends Error {
   override name = 'IllegalAction';
@@ -74,6 +75,8 @@ export function isLegal(s: GameState, actor: PlayerId, a: Action): string | null
     case 'sell':
     case 'mortgage':
     case 'unmortgage': return propertyReason(s, actor, a);
+    case 'proposeTrade':
+    case 'respondTrade': return tradeReason(s, actor, a);
     case 'pay':
     case 'bankrupt': return s.phase.kind === 'pay' ? debtReason(s, actor, a.type) : wrongPhase;
     default: return wrongPhase;
@@ -104,9 +107,11 @@ export function applyAction(s: GameState, actor: PlayerId, a: Action): GameState
     case 'sell': sell(d, actor, a.spaceId); break;
     case 'mortgage': mortgage(d, actor, a.spaceId); break;
     case 'unmortgage': unmortgage(d, actor, a.spaceId); break;
+    case 'proposeTrade': proposeTrade(d, a.offer); break;
+    case 'respondTrade': respondTrade(d, a.accept, a.reason); break;
     case 'pay': settlePayments(d, (d.phase as Extract<Phase, { kind: 'pay' }>).then); break;
     case 'bankrupt': declareBankruptcy(d, actor, d.payments[0]!.to); break;
-    default: throw new Error(`no handler for action ${a.type}`);
+    default: throw new Error(`no handler for action ${JSON.stringify(a satisfies never)}`);
   }
   return d;
 }
