@@ -10,11 +10,11 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`
 
-**Status (22 Dec 2026):** Tasks 1–14 of 15 are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. The balance numbers are tuned and pass every check (see `docs/balance/`). Next is Task 15 (README and CLAUDE.md).
+**Status (22 Dec 2026):** All 15 tasks are done and reviewed on branch `plan-1-engine`; the rules engine and the rivals are complete. The balance numbers are tuned and pass every check (see `docs/balance/`). Next is the final review of the whole branch.
 
 ## Global Constraints
 
-- Node 18 is installed, so pin `typescript@^5.6`, `vitest@^2.1` and `tsx@^4.19`. Vite 7, Vitest 3 and later need Node 20 and must not be used.
+- Node 18 is installed, so pin `typescript@^5.6`, `vitest@^2.1` and `tsx@^4.19`. Vite 7 and Vitest 4 need Node 20 and must not be used.
 - `src/engine` and `src/ai` use no DOM APIs and no Node APIs. Only `src/sim/cli.ts` and `src/sim/worker.ts` may import Node modules.
 - All randomness goes through `src/engine/rng.ts`. `Math.random` must not appear anywhere under `src/`.
 - `GameState` is plain JSON: `JSON.parse(JSON.stringify(s))` deep-equals `s`. It holds no classes, Maps, Sets or functions.
@@ -1484,11 +1484,11 @@ it('flags each failing check', () => {
 - Rivals see only `viewFor(state, seat)`: no dice state and no other player's sealed bids, because the spec forbids rivals that appear to cheat.
 - Balance numbers live only in `tuning.ts`, `buildings.ts`, `events.ts` and `src/ai/styles.ts`. After changing them, re-run `npm run sim` and update the balance report.
 - Original names and wording only; nothing from Monopoly's branding.
-- Node 18 is the target, so keep `vitest@^2` and `typescript@^5`; Vite 7 and Vitest 3 need Node 20.
+- Node 18 is the target, so keep `vitest@^2` and `typescript@^5`; Vite 7 and Vitest 4 need Node 20.
 - Work test first. Run `npx vitest run && npx tsc --noEmit` before every commit.
 - Use `src/engine/testing.ts` helpers (`testState`, `give`, `place`, `forceDice`) in tests rather than building states by hand.
 
-- [ ] **Step 1: Read the actual tree and scripts.** Run `git ls-files src tests docs` and read `package.json` and `src/sim/cli.ts` (for the flags), so that both files describe what exists.
-- [ ] **Step 2: Write `README.md` and `CLAUDE.md`** with the content above.
-- [ ] **Step 3: Check every command in them.** Run each command the README names (`npm test`, `npm run typecheck`, and `npm run sim -- --games 20 --zone-games 5`). Expected: they run as described.
-- [ ] **Step 4: Commit** with `git add README.md CLAUDE.md && git commit -m "docs: README and CLAUDE.md"`.
+- [x] **Step 1: Read the actual tree and scripts.** Run `git ls-files src tests docs` and read `package.json` and `src/sim/cli.ts` (for the flags), so that both files describe what exists.
+- [x] **Step 2: Write `README.md` and `CLAUDE.md`** with the content above.
+- [x] **Step 3: Check every command in them.** Run each command the README names (`npm test`, `npm run typecheck`, and `npm run sim -- --games 20 --zone-games 5`). Expected: they run as described.
+- [x] **Step 4: Commit** with `git add README.md CLAUDE.md && git commit -m "docs: README and CLAUDE.md"`.
