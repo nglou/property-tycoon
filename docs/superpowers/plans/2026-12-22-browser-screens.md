@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`. The picked look is option C in `docs/superpowers/specs/2026-12-16-board-mockup.html`.
 
-**Status (22 Dec 2026):** Task 1 of 11 is done and reviewed on branch `plan-2-screens`. Next is Task 2.
+**Status (27 Dec 2026):** Tasks 1 and 2 of 11 are done and reviewed on branch `plan-2-screens`. Next is Task 3.
 
 ## Global Constraints
 
@@ -230,7 +230,7 @@ export function debtOf(s: GameState): Debt | null;   // the first queued payment
 | `empty` | Add something to the trade first. |
 | `limit` | Only one offer is allowed each lap. |
 
-- [ ] **Step 1: Write the failing tests** (all on `testState()`)
+- [x] **Step 1: Write the failing tests** (all on `testState()`)
 
 ```ts
 it('names the neighbours behind a rent', () => {
@@ -271,12 +271,12 @@ it('describes a debt', () => {
   - `refusals.test.ts`: an `it.each` with one row for every line of the table, each reaching the reason through a real state and action, plus `an unlisted reason throws`.
   - `trade.test.ts`: an offer of spaces 1, 2 and $50 for space 9 logs "Old Town 1, North Station and $50".
 
-- [ ] **Step 2: Run them and see them fail.** `npx vitest run tests/engine`. Expected: FAIL, modules missing.
-- [ ] **Step 3: Record the simulator's results before the change.** `npm run sim -- --games 60 --zone-games 10 --json sim-results/p2-before.json`. It may exit 1, as small runs fail checks by chance.
-- [ ] **Step 4: Implement** the signatures above.
-- [ ] **Step 5: Prove the rivals are unaffected.** Run the same command into `sim-results/p2-after.json`. Expected: identical apart from any run time.
-- [ ] **Step 6: Run** `npx vitest run` and `npm run typecheck`. Expected: PASS.
-- [ ] **Step 7: Commit** as `feat: engine queries and readable refusals for the screens`.
+- [x] **Step 2: Run them and see them fail.** `npx vitest run tests/engine`. Expected: FAIL, modules missing.
+- [x] **Step 3: Record the simulator's results before the change.** `npm run sim -- --games 60 --zone-games 10 --json sim-results/p2-before.json`. It may exit 1, as small runs fail checks by chance.
+- [x] **Step 4: Implement** the signatures above.
+- [x] **Step 5: Prove the rivals are unaffected.** Run the same command into `sim-results/p2-after.json`. Expected: identical apart from any run time.
+- [x] **Step 6: Run** `npx vitest run` and `npm run typecheck`. Expected: PASS.
+- [x] **Step 7: Commit** as `feat: engine queries and readable refusals for the screens`.
 
 ---
 
