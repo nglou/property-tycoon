@@ -24,7 +24,7 @@ afterAll(async () => {
 });
 
 export async function openPage(
-  opts: { width?: number; height?: number; storage?: Record<string, string> } = {},
+  opts: { width?: number; height?: number; storage?: Record<string, string>; url?: string } = {},
 ): Promise<{ page: Page; errors: string[]; requests: string[]; close(): Promise<void> }> {
   browser ??= launch();
   const context = await (await browser).newContext({
@@ -45,6 +45,6 @@ export async function openPage(
       sessionStorage.setItem('harness-seeded', 'yes');
     }, opts.storage);
   }
-  await page.goto(PAGE_URL);
+  await page.goto(opts.url ?? PAGE_URL);
   return { page, errors, requests, close: () => context.close() };
 }

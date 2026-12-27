@@ -32,3 +32,12 @@ button {
   font-weight: 700;
   cursor: pointer;
 }
+/* The background carries the board's sky into whatever its shape leaves over. */
+.board { display: block; width: 100%; height: 100%; background: #cfe3ee; }
+.tile { cursor: pointer; outline: none; }
+.tile:focus-visible .face { stroke: #26241f; stroke-width: 3; }
+/* Whatever stands on or over a tile lets the pointer through to it. */
+.outlines, .standing { pointer-events: none; }
+.outline { fill: none; stroke-linejoin: round; }
+.outline.selected { stroke: #26241f; stroke-width: 4; }
+.outline.highlight { stroke: #d62839; stroke-width: 4; stroke-dasharray: 8 5; }
