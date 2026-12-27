@@ -1,4 +1,5 @@
 import type { GameState, Payment, Phase } from './types';
+import { money } from './money';
 import { addLog } from './log';
 
 /** Zero-dollar payments are dropped. */
@@ -19,7 +20,7 @@ export function settlePayments(d: GameState, then: Phase): void {
     payer.cash -= amount;
     const payee = to === null ? null : d.players[to]!;
     if (payee) payee.cash += amount;
-    addLog(d, from, `${payer.name} paid $${amount} ${reason}${payee ? ` to ${payee.name}` : ''}.`);
+    addLog(d, from, `${payer.name} paid ${money(amount)} ${reason}${payee ? ` to ${payee.name}` : ''}.`);
   }
   d.phase = then;
 }

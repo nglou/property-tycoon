@@ -30,9 +30,12 @@ function SavedGame({ file: { state }, onContinue }: { file: SaveFile; onContinue
   );
 }
 
-export interface StartScreenProps { saved: Loaded; onStart(setup: GameSetup): void; onContinue(): void }
+/** What went wrong with the saved game: it wouldn't open, or it broke off while being played. */
+export type Trouble = 'resume' | 'playing';
 
-export function StartScreen({ saved, onStart, onContinue }: StartScreenProps) {
+export interface StartScreenProps { saved: Loaded; trouble?: Trouble | null; onStart(setup: GameSetup): void; onContinue(): void }
+
+export function StartScreen({ saved, trouble = null, onStart, onContinue }: StartScreenProps) {
   const [form, setForm] = useState<StartForm>({ rivals: 3, length: 'medium', code: '' });
   const [badCode, setBadCode] = useState(false);
   /** Set while asking whether to replace the game in progress. */
@@ -50,8 +53,11 @@ export function StartScreen({ saved, onStart, onContinue }: StartScreenProps) {
   return (
     <main class="start">
       <h1>Property Tycoon</h1>
-      {saved.kind === 'ok' && <SavedGame file={saved.file} onContinue={onContinue} />}
-      {saved.kind === 'unreadable' && <p class="error" role="alert">Your saved game couldn't be opened. You can start a new one.</p>}
+      {trouble === 'playing' && (
+        <p class="error" role="alert">Something went wrong and your game was closed. You can continue it from the last move.</p>
+      )}
+      {saved.kind === 'ok' && trouble !== 'resume' && <SavedGame file={saved.file} onContinue={onContinue} />}
+      {(saved.kind === 'unreadable' || trouble === 'resume') && <p class="error" role="alert">Your saved game couldn't be opened. You can start a new one.</p>}
       <form onSubmit={submit} onInput={() => setReplacing(null)}>
         <fieldset class="row">
           <legend>Rivals</legend>

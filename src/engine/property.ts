@@ -4,6 +4,7 @@ import { BUILDINGS } from './buildings';
 import { TUNING } from './tuning';
 import { buildingCost, districtOwner } from './rent';
 import { mortgageValue, sellBackPerLevel, unmortgageCost } from './worth';
+import { money } from './money';
 import { addLog } from './log';
 
 export type PropertyAction = Extract<Action, { type: 'buy' | 'decline' | 'bid' | 'build' | 'sell' | 'mortgage' | 'unmortgage' }>;
@@ -77,7 +78,7 @@ export function buy(d: GameState, actor: PlayerId): void {
   const { name, price } = d.board.spaces[spaceId]!;
   player.cash -= price;
   d.holdings[spaceId]!.owner = actor;
-  addLog(d, actor, `${player.name} bought ${name} for $${price}.`);
+  addLog(d, actor, `${player.name} bought ${name} for ${money(price)}.`);
 }
 
 /** Opens a sealed auction: every player still in the game, in turn order from the current one. */
@@ -105,7 +106,7 @@ export function bid(d: GameState, actor: PlayerId, amount: number): boolean {
   const winner = d.players[bidders.find(id => bids[id] === best)!]!; // ties go to the earlier bidder
   winner.cash -= best;
   d.holdings[spaceId]!.owner = winner.id;
-  addLog(d, winner.id, `${winner.name} won the auction for ${name} at $${best}.`);
+  addLog(d, winner.id, `${winner.name} won the auction for ${name} at ${money(best)}.`);
   return true;
 }
 
@@ -117,7 +118,7 @@ export function build(d: GameState, actor: PlayerId, spaceId: number, building: 
   holding.building = building;
   holding.level = (holding.level + 1) as 1 | 2 | 3;
   d.turn.buildsUsed += 1;
-  addLog(d, actor, `${player.name} built ${BUILDINGS[building].name} (level ${holding.level}) on ${d.board.spaces[spaceId]!.name} for $${cost}.`);
+  addLog(d, actor, `${player.name} built ${BUILDINGS[building].name} (level ${holding.level}) on ${d.board.spaces[spaceId]!.name} for ${money(cost)}.`);
 }
 
 export function sell(d: GameState, actor: PlayerId, spaceId: number): void {
@@ -128,7 +129,7 @@ export function sell(d: GameState, actor: PlayerId, spaceId: number): void {
   player.cash += refund;
   holding.level = (holding.level - 1) as 0 | 1 | 2;
   if (holding.level === 0) holding.building = null;
-  addLog(d, actor, `${player.name} sold a level of ${BUILDINGS[building].name} on ${d.board.spaces[spaceId]!.name} for $${refund}.`);
+  addLog(d, actor, `${player.name} sold a level of ${BUILDINGS[building].name} on ${d.board.spaces[spaceId]!.name} for ${money(refund)}.`);
 }
 
 export function mortgage(d: GameState, actor: PlayerId, spaceId: number): void {
@@ -137,7 +138,7 @@ export function mortgage(d: GameState, actor: PlayerId, spaceId: number): void {
   const value = mortgageValue(price);
   player.cash += value;
   d.holdings[spaceId]!.mortgaged = true;
-  addLog(d, actor, `${player.name} mortgaged ${name} for $${value}.`);
+  addLog(d, actor, `${player.name} mortgaged ${name} for ${money(value)}.`);
 }
 
 export function unmortgage(d: GameState, actor: PlayerId, spaceId: number): void {
@@ -146,5 +147,5 @@ export function unmortgage(d: GameState, actor: PlayerId, spaceId: number): void
   const cost = unmortgageCost(price);
   player.cash -= cost;
   d.holdings[spaceId]!.mortgaged = false;
-  addLog(d, actor, `${player.name} paid $${cost} to unmortgage ${name}.`);
+  addLog(d, actor, `${player.name} paid ${money(cost)} to unmortgage ${name}.`);
 }

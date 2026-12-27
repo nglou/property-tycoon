@@ -2,8 +2,9 @@ import type { ComponentChild } from 'preact';
 import { render } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { viewFor } from '../../src/ai/view';
+import { applyAction } from '../../src/engine/game';
 import { give, place, setEvent, testState } from '../../src/engine/testing';
-import type { GameState, Phase } from '../../src/engine/types';
+import type { Action, GameState, Phase } from '../../src/engine/types';
 import { bidRefusal } from '../../src/ui/panels/auction';
 import { MovesPanel } from '../../src/ui/panels/moves';
 import { PropertyList } from '../../src/ui/panels/property-list';
@@ -31,10 +32,10 @@ function inPhase(phase: Phase): GameState {
   return s;
 }
 
-/** Seat 0 owing The Trader $300 rent. */
-function inDebt(cash: number): GameState {
+/** Seat 0 owing The Trader rent. */
+function inDebt(cash: number, amount = 300): GameState {
   const s = inPhase({ kind: 'pay', then: { kind: 'manage' } });
-  s.payments = [{ from: 0, to: 3, amount: 300, reason: 'rent' }];
+  s.payments = [{ from: 0, to: 3, amount, reason: 'rent' }];
   s.players[0]!.cash = cash;
   return s;
 }
@@ -208,6 +209,22 @@ describe('MovesPanel', () => {
     for (let i = 1; i <= 3; i++) add(1, `Theirs ${i}.`);
     expect(text(<MovesPanel view={viewFor(s, 0)} />)).toBe(
       'Recent moves Since your last turn Theirs 3. Theirs 2. Theirs 1. The Hoarder started a turn. Before that Mine 6. Mine 5. Mine 4. Mine 3.');
+  });
+});
+
+describe('money in the log', () => {
+  const latestMove = (s: GameState, action: Action) => {
+    s = applyAction(s, s.current, action);
+    return text(<MovesPanel view={viewFor(s, 0)} />);
+  };
+  it('has thousands separators, as in the panels', () => {
+    expect(latestMove(inDebt(1500, 1200), { type: 'pay' })).toContain('You paid $1,200 rent to The Trader.');
+  });
+  it('has them in trade offers too', () => {
+    const s = testState();
+    give(s, 1, 2);
+    const offer = { from: 0, to: 1, giveSpaces: [], giveCash: 1250, getSpaces: [2], getCash: 0 };
+    expect(latestMove(s, { type: 'proposeTrade', offer })).toContain('You offered The Hoarder $1,250 for North Station.');
   });
 });
 

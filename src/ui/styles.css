@@ -87,7 +87,8 @@ dd { text-align: right; font-weight: 600; }
 .card > * + * { margin-top: 6px; }
 .reasons { padding-left: 8px; border-left: 3px solid #e6dfcd; font-size: 0.8125rem; }
 .list { flex: 0 1 auto; min-height: 0; }
-.card + .list { flex: 1 0 22%; max-height: max-content; }
+/* Gives way to the card, which holds the build buttons, down to a couple of rows. */
+.card + .list { flex-shrink: 1000; min-height: 84px; }
 .panel .link { width: auto; padding: 0; background: none; color: #1f4f9c; text-align: left; text-decoration: underline; }
 .group li { padding: 1px 0; }
 /* The background carries the board's sky into whatever its shape leaves over. */

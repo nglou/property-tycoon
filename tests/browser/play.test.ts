@@ -114,6 +114,59 @@ describe('playing in the browser', () => {
     await close();
   });
 
+  it('Review Focus 1: a double-click on the sale that covers a debt leaves the next space alone', async () => {
+    const s = testState();
+    s.phase = { kind: 'pay', then: { kind: 'manage' } };
+    s.payments = [{ from: 0, to: 3, amount: 300, reason: 'rent' }];
+    s.players[0]!.cash = 260;
+    give(s, 0, 8, 'condo', 2); give(s, 0, 9, 'townhouses', 1);
+    const { page, close } = await continueGame(s);
+    const sale = button(page, 'Sell a level for $40');
+    // Low on the button, where the next row's button arrives once the "short" lines above are gone.
+    const { height } = (await sale.boundingBox())!;
+    await sale.dblclick({ position: { x: 100, y: height - 6 } });
+    const saved = await savedState(page);
+    expect(saved.holdings[8]).toMatchObject({ building: 'condo', level: 1 });
+    expect(saved.holdings[9]).toMatchObject({ building: 'townhouses', level: 1 });
+    expect(saved.players[0]!.cash).toBe(300);
+    await close();
+  });
+
+  it('takes separate clicks on the same button one after another', async () => {
+    const s = testState();
+    s.phase = { kind: 'manage' };
+    give(s, 0, 9, 'condo', 3);
+    const { page, close } = await continueGame(s);
+    await button(page, 'Willow Close 2').click();
+    const { x, y } = (await button(page, 'Sell a level for $40').boundingBox())!;
+    for (const level of [2, 1, 0]) {
+      await page.waitForTimeout(600); // slower than a double-click, so the browser counts each as a first click
+      await page.mouse.click(x + 20, y + 10);
+      expect((await savedState(page)).holdings[9]!.level).toBe(level);
+    }
+    await close();
+  });
+
+  for (const [what, spaceId, name] of [['built', 9, /^Condo tower level 3/], ['empty', 1, /^Apartments/]] as const) {
+    // On the empty lot this is the second choice, so the first is in view too.
+    it(`shows a build button on a selected ${what} lot without scrolling at 1366 x 650`, async () => {
+      const s = testState();
+      s.phase = { kind: 'manage' };
+      for (const id of [1, 2, 3, 6, 7, 8, 9, 10, 24, 25]) give(s, 0, id);
+      give(s, 0, 9, 'condo', 2); give(s, 1, 17, 'factory', 1);
+      setEvent(s, 'housingBoom');
+      const { page, close } = await continueGame(s);
+      await page.locator(`[data-space="${spaceId}"]`).press('Enter');
+      const card = (await page.getByRole('region', { name: 'Space details' }).boundingBox())!;
+      const build = (await page.getByRole('button', { name }).boundingBox())!;
+      expect(build.y + build.height).toBeLessThanOrEqual(card.y + card.height);
+      const list = (await page.getByRole('region', { name: 'Your spaces' }).boundingBox())!;
+      expect(list.height).toBeGreaterThanOrEqual(80);
+      expect(list.y + list.height).toBeLessThanOrEqual(650);
+      await close();
+    });
+  }
+
   describe('Review Focus 5: every button is reachable in a small window', () => {
     const phases: Phase[] = [
       { kind: 'roll' },
@@ -282,8 +335,34 @@ describe('playing in the browser', () => {
     await button(page, 'Continue').click();
     expect(await page.getByText("Your saved game couldn't be opened. You can start a new one.").isVisible()).toBe(true);
     expect(await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY)).toBe(storage[SAVE_KEY]);
-    await button(page, 'Start game').click();
+    expect(await button(page, 'Continue').count()).toBe(0);
+    await button(page, 'Start game').click(); // the save may be good all the same, so it isn't replaced unasked
+    expect(await page.getByText('Start a new game? This replaces your game in round 1.').isVisible()).toBe(true);
+    expect(await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY)).toBe(storage[SAVE_KEY]);
+    await settle(page);
+    await button(page, 'Replace it').click();
     expect(await turn(page).isVisible()).toBe(true);
+    expect(errors).toEqual([]); await close();
+  });
+
+  it('keeps the game when a screen fails in the middle of it', async () => {
+    const s = testState();
+    s.round = 12;
+    forceDice(s, [1, 2]);
+    const { page, errors, close } = await continueGame(s);
+    await page.evaluate(() => {
+      // Fails once, while the recent moves are drawn.
+      const { reverse } = Array.prototype;
+      Array.prototype.reverse = () => { Array.prototype.reverse = reverse; throw new Error('broken on purpose'); };
+    });
+    await button(page, 'Roll dice').click();
+    expect(await page.getByText('Something went wrong and your game was closed. You can continue it from the last move.').isVisible()).toBe(true);
+    expect(await page.getByText("couldn't be opened").count()).toBe(0);
+    await button(page, 'Start game').click();
+    expect(await page.getByText('Start a new game? This replaces your game in round 12.').isVisible()).toBe(true);
+    await button(page, 'Continue').click();
+    expect(await button(page, 'Buy for $100').isVisible()).toBe(true);
+    expect((await savedState(page)).round).toBe(12);
     expect(errors).toEqual([]); await close();
   });
 

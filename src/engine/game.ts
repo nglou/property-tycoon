@@ -8,6 +8,7 @@ import { createRng, pick, randInt, shuffle } from './rng';
 import { generateBoard, splitEntered, walk } from './board';
 import { passingFee, rentFor, turnIncome } from './rent';
 import { liquidationValue, netWorth } from './worth';
+import { money } from './money';
 import { addLog, turnStarted } from './log';
 import { queuePayment, settlePayments } from './payments';
 import { bid, build, buy, decline, mortgage, propertyReason, sell, unmortgage } from './property';
@@ -144,7 +145,7 @@ function move(d: GameState, side: Side | null): void {
   if (path.includes(0)) {
     player.cash += TUNING.goReward;
     player.lap += 1;
-    addLog(d, player.id, `${player.name} collected $${TUNING.goReward} at GO.`);
+    addLog(d, player.id, `${player.name} collected ${money(TUNING.goReward)} at GO.`);
   }
   for (const id of path.slice(0, -1)) queuePassingFee(d, id);
   land(d, player.position);
@@ -209,7 +210,7 @@ export function declareBankruptcy(d: GameState, debtor: PlayerId, creditor: Play
   player.cash = 0;
   player.bankrupt = true;
   d.payments = [];
-  addLog(d, debtor, `${player.name} went bankrupt to ${payee ? payee.name : 'the bank'} and handed over $${cash}.`);
+  addLog(d, debtor, `${player.name} went bankrupt to ${payee ? payee.name : 'the bank'} and handed over ${money(cash)}.`);
 
   checkWin(d);
   if (d.phase.kind !== 'over') nextTurn(d);
@@ -255,7 +256,7 @@ export function nextTurn(d: GameState): void {
   const income = turnIncome(d, player.id);
   if (income > 0) {
     player.cash += income;
-    addLog(d, player.id, `${player.name} earned $${income} income.`);
+    addLog(d, player.id, `${player.name} earned ${money(income)} income.`);
   }
   d.phase = { kind: 'roll' };
 }

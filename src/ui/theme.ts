@@ -1,3 +1,4 @@
+export { money } from '../engine/money';
 import type { PlayerState, Style, Zone } from '../engine/types';
 
 // Colours come from the board mockup in docs/superpowers/specs.
@@ -20,8 +21,4 @@ const STYLE_COLOURS: Record<Style, string> = { hoarder: '#5b3fa0', builder: '#0b
 
 export function playerColour(player: PlayerState): string {
   return player.style === null ? HUMAN_COLOUR : STYLE_COLOURS[player.style];
-}
-
-export function money(n: number): string {
-  return `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString('en-US')}`;
 }

@@ -1,5 +1,6 @@
 /** Trade offers: validation, the swap, and the propose/respond handlers. */
 import type { Action, GameState, Phase, PlayerId, TradeOffer } from './types';
+import { money } from './money';
 import { addLog } from './log';
 import { settlePayments } from './payments';
 
@@ -60,7 +61,7 @@ export function applyTrade(d: GameState, o: TradeOffer): void {
 
 function describeSide(d: GameState, spaceIds: number[], cash: number): string {
   const items = spaceIds.map(id => d.board.spaces[id]!.name);
-  if (cash > 0) items.push(`$${cash}`);
+  if (cash > 0) items.push(money(cash));
   if (items.length < 2) return items[0] ?? 'nothing';
   return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }

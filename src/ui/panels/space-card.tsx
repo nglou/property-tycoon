@@ -30,7 +30,7 @@ function rentReasons(view: GameState, { rent, building }: SpaceInfo): string[] {
 }
 
 function Details({ view, info }: { view: GameState; info: SpaceInfo }) {
-  const { district, owner, price, mortgaged, building, income, fee } = info;
+  const { district, owner, price, mortgaged, building } = info;
   return (
     <>
       <dl>
@@ -44,6 +44,14 @@ function Details({ view, info }: { view: GameState; info: SpaceInfo }) {
       {mortgaged
         ? <p>Mortgaged, so it charges no rent.</p>
         : <ul class="reasons">{rentReasons(view, info).map((reason, i) => <li key={i}>{reason}</li>)}</ul>}
+    </>
+  );
+}
+
+/** What the building does. It comes after the buttons, which have to be in view in a small window. */
+function Effects({ info: { building, income, fee } }: { info: SpaceInfo }) {
+  return (
+    <>
       {building && <p>{building.description}</p>}
       {income > 0 && <p>Earns its owner {money(income)} a turn.</p>}
       {fee > 0 && <p>Takes {money(fee)} from each rival who passes.</p>}
@@ -63,6 +71,7 @@ function Management({ view, spaceId, act }: { view: GameState; spaceId: number; 
   return (
     <>
       {shared !== null && <p class="refusal">{shared}</p>}
+      {/* Above the buildings, which come and go with each sale, so that the button stays under the pointer. */}
       {moneyChoices.map((option) => (
         <MoneyChoice key={option.action.type} view={view} act={act} option={option} quiet={shared !== null} />
       ))}
@@ -89,6 +98,7 @@ export function SpaceCard({ view, spaceId, act }: { view: GameState; spaceId: nu
       {info.kind === 'event' && <p>Landing here draws a city event that affects everyone.</p>}
       {(info.kind === 'lot' || info.kind === 'station') && <Details view={view} info={info} />}
       <Management view={view} spaceId={spaceId} act={act} />
+      <Effects info={info} />
     </section>
   );
 }

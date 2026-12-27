@@ -9,11 +9,16 @@ export type Act = (a: Action) => void;
 /** Long enough to swallow the second half of a double-click on the button that was here before. */
 const IGNORE_MS = 300;
 
+/** The second click of a double-click can also land on an older button that has just moved there. A key press counts 0 clicks. */
+const isRepeat = (event: MouseEvent): boolean => event.detail > 1;
+
 export function ActionButton({ onClick, disabled, children }: { onClick(): void; disabled?: boolean; children: ComponentChildren }) {
   const appearedAt = useRef(performance.now());
   return (
     <button type="button" disabled={disabled}
-      onClick={() => { if (performance.now() - appearedAt.current >= IGNORE_MS) onClick(); }}>
+      onClick={(event) => {
+        if (!isRepeat(event) && performance.now() - appearedAt.current >= IGNORE_MS) onClick();
+      }}>
       {children}
     </button>
   );

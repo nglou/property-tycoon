@@ -83,7 +83,7 @@ describe('bankruptcy', () => {
     const s = testState(); give(s, 1, 9, 'townhouses', 2); declareBankruptcy(s, 1, null);
     expect(s.holdings[9]).toEqual({ owner: null, mortgaged: false, building: null, level: 0 });
     expect(s.players[1]!.cash).toBe(0);
-    expect(texts(s)).toContain('The Hoarder went bankrupt to the bank and handed over $1500.');
+    expect(texts(s)).toContain('The Hoarder went bankrupt to the bank and handed over $1,500.');
   });
 });
 

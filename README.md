@@ -79,6 +79,7 @@ Latest results: [balance report, 22 December 2026](docs/balance/2026-12-22-balan
   - `payments.ts`: the queue of money owed.
   - `worth.ts`: net worth and how much cash a player can raise.
   - `log.ts`: the game log.
+  - `money.ts`: how amounts are written, in the log and on the screens.
   - `query.ts`: what the screens ask about a game.
   - `refusals.ts`: why an action is refused, in words for the player.
   - `tuning.ts`: money amounts, limits and other balance numbers.
