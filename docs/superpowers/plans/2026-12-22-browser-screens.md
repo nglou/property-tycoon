@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`. The picked look is option C in `docs/superpowers/specs/2026-12-16-board-mockup.html`.
 
-**Status (27 Dec 2026):** Tasks 1 to 4 of 11 are done and reviewed on branch `plan-2-screens`. Next is Task 5.
+**Status (27 Dec 2026):** Tasks 1 to 5 of 11 are done and reviewed on branch `plan-2-screens`. Next: the user plays the rough version (stopping point 1), then Task 6.
 
 ## Global Constraints
 
@@ -442,7 +442,7 @@ What each phase shows when it is the human's move. Amounts come from the queries
 - `SpaceCard`: name, zone, district, owner, building, and rent with each reason ("+20% North Station"). For the human's own space it adds the money options and a plain list of what can be built, with costs. Task 6 replaces that list.
 - `PropertyList`: the human's spaces by district. Choosing one selects it on the board.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `panels.test.tsx`: one test for each row of the table, rendering `TurnPanel` to text from a `testState()` in that phase and asserting the quoted words. Also: `Declare bankruptcy` is absent when `canRaise` covers the debt and present when it doesn't; `Pay $300` is disabled at $299 and enabled at $300; the bid field refuses $5, $15 and more than the player's cash.
   - `play.test.ts`:
 
@@ -460,12 +460,12 @@ it('says when a save cannot be opened', …)                  // "Your saved gam
 it('says when the browser is not saving', …)                // setItem throws: "This browser isn't saving your game. Keep this page open."
 ```
 
-- [ ] **Step 2: Run them and see them fail.**
-- [ ] **Step 3: Implement.** Panels sit over the board's empty corners as in the mockup: race at the top left, the turn panel at the top right, moves at the bottom left, the space card and property list at the bottom right. A **Menu** button returns to the start screen, where **Continue** shows the round and the human's net worth. A finished game goes to the result screen. For now that shows who won and how, the final net worths, the rounds and the time played.
-- [ ] **Step 4: Update `README.md`** with how to build and open the game, and say that it is a rough version.
-- [ ] **Step 5: Play one short game yourself** through the browser harness, looking at screenshots at each kind of decision. Fix anything unclear or cut off.
-- [ ] **Step 6: Run** `npx vitest run`, `npm run typecheck` and `npm run test:browser`. Expected: PASS.
-- [ ] **Step 7: Commit** as `feat: rough playable version`.
+- [x] **Step 2: Run them and see them fail.**
+- [x] **Step 3: Implement.** Panels sit over the board's empty corners as in the mockup: race at the top left, the turn panel at the top right, moves at the bottom left, the space card and property list at the bottom right. A **Menu** button returns to the start screen, where **Continue** shows the round and the human's net worth. A finished game goes to the result screen. For now that shows who won and how, the final net worths, the rounds and the time played.
+- [x] **Step 4: Update `README.md`** with how to build and open the game, and say that it is a rough version.
+- [x] **Step 5: Play one short game yourself** through the browser harness, looking at screenshots at each kind of decision. Fix anything unclear or cut off.
+- [x] **Step 6: Run** `npx vitest run`, `npm run typecheck` and `npm run test:browser`. Expected: PASS.
+- [x] **Step 7: Commit** as `feat: rough playable version`.
 - [ ] **Step 8: Stop.** This is stopping point 1. Give the user the full path of `dist/property-tycoon.html` and the questions above.
 
 ---
