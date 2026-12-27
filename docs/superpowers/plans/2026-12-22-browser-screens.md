@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-property-tycoon-design.md`. The picked look is option C in `docs/superpowers/specs/2026-12-16-board-mockup.html`.
 
-**Status (27 Dec 2026):** Tasks 1 and 2 of 11 are done and reviewed on branch `plan-2-screens`. Next is Task 3.
+**Status (27 Dec 2026):** Tasks 1 to 4 of 11 are done and reviewed on branch `plan-2-screens`. Next is Task 5.
 
 ## Global Constraints
 
@@ -319,7 +319,7 @@ export function createSession(file: SaveFile, deps: SessionDeps): Session;
 
 For now every rival action follows the one before it after a flat `RIVAL_DELAY_MS = 400`. Task 7 replaces that.
 
-- [ ] **Step 1: Write the failing tests.** `fakeClock()` keeps scheduled calls in a list, and `run()` fires them in time order.
+- [x] **Step 1: Write the failing tests.** `fakeClock()` keeps scheduled calls in a list, and `run()` fires them in time order.
 
 ```ts
 it('applies a legal action, saves it and tells its subscribers', …  // file.state deep-equals the real state; subscriber called
@@ -347,10 +347,10 @@ describe('Review Focus 2: bad saves', () => {
 
   Write each body out in full; the comment on each line fixes its state and its expectation.
 
-- [ ] **Step 2: Run them and see them fail.** `npx vitest run tests/ui`. Expected: FAIL.
-- [ ] **Step 3: Implement.** `loadGame` checks `format`, `state.version`, 48 spaces, 48 holdings, 2 to 4 players, `humanSeat === 0`, a numeric `playedMs` and a known phase kind. It never deletes a save it can't read.
-- [ ] **Step 4: Run** `npx vitest run` and `npm run typecheck`. Expected: PASS.
-- [ ] **Step 5: Commit** as `feat: game session with rivals, saving and resuming`.
+- [x] **Step 2: Run them and see them fail.** `npx vitest run tests/ui`. Expected: FAIL.
+- [x] **Step 3: Implement.** `loadGame` checks `format`, `state.version`, 48 spaces, 48 holdings, 2 to 4 players, `humanSeat === 0`, a numeric `playedMs` and a known phase kind. It never deletes a save it can't read.
+- [x] **Step 4: Run** `npx vitest run` and `npm run typecheck`. Expected: PASS.
+- [x] **Step 5: Commit** as `feat: game session with rivals, saving and resuming`.
 
 ---
 
@@ -381,7 +381,7 @@ export function Board(props: BoardProps): VNode;
 
 Grid positions before gaps, with `pos` from `segmentOf`: first road `(0, 7 - pos)`, first split `(pos + 1, A ? 0 : 1)`, second road `(9, pos)`, second split `(8 - pos, A ? 7 : 6)`. The gaps add 0.4 to x beyond column 0, and 0.4 more beyond column 8. `project` is the mockup's `P`: `x: 447 + (x - y) * 38`, `y: 130 + (x + y) * 19 - z`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it('places the corners as in the mockup', () => {
@@ -399,11 +399,11 @@ it('shows no pawn for a bankrupt player', …
 // board browser test: clicking and focusing each of the 48 tiles reaches onSelect and onPoint with its own id
 ```
 
-- [ ] **Step 2: Run them and see them fail.**
-- [ ] **Step 3: Implement.** Take colours, ground, central park and tile styling from the mockup's option C. Every tile is a focusable `<g role="button">` that Enter or Space selects. An owned tile has the owner's strip on its near edge. A mortgaged tile is hatched. GO, stations and City Hall carry "GO", "T" and "?". Buildings are one box in the zone's `bld` colour, 13, 27 or 48 pixels high for levels 1 to 3. Pawns sharing a tile spread out so that all four are visible. The selected tile and the highlighted tiles have different outlines. Buildings ignore the pointer, so that a tile behind one can still be pointed at.
-- [ ] **Step 4: Look at it.** Screenshot a mid-game state at 1366 × 650 and 1920 × 950, and compare it with the mockup. Fix anything cut off or drawn in the wrong order. Name the screenshots in the report.
-- [ ] **Step 5: Run** `npx vitest run`, `npm run typecheck` and `npm run test:browser`. Expected: PASS.
-- [ ] **Step 6: Commit** as `feat: tilted board with plain blocks`.
+- [x] **Step 2: Run them and see them fail.**
+- [x] **Step 3: Implement.** Take colours, ground, central park and tile styling from the mockup's option C. Every tile is a focusable `<g role="button">` that Enter or Space selects. An owned tile has the owner's strip on its near edge. A mortgaged tile is hatched. GO, stations and City Hall carry "GO", "T" and "?". Buildings are one box in the zone's `bld` colour, 13, 27 or 48 pixels high for levels 1 to 3. Pawns sharing a tile spread out so that all four are visible. The selected tile and the highlighted tiles have different outlines. Buildings ignore the pointer, so that a tile behind one can still be pointed at.
+- [x] **Step 4: Look at it.** Screenshot a mid-game state at 1366 × 650 and 1920 × 950, and compare it with the mockup. Fix anything cut off or drawn in the wrong order. Name the screenshots in the report.
+- [x] **Step 5: Run** `npx vitest run`, `npm run typecheck` and `npm run test:browser`. Expected: PASS.
+- [x] **Step 6: Commit** as `feat: tilted board with plain blocks`.
 
 ---
 
