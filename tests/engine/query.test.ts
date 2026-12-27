@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { debtOf, moneyOptions, sideOptions, spaceInfo } from '../../src/engine/query';
+import { buildOptions, debtOf, eventInfo, moneyOptions, newSince, sideOptions, spaceInfo } from '../../src/engine/query';
 import { spaceIncome, turnIncome } from '../../src/engine/rent';
 import { applyAction } from '../../src/engine/game';
 import { forceDice, give, place, setEvent, testState } from '../../src/engine/testing';
@@ -104,5 +104,65 @@ describe('debtOf', () => {
   });
   it('is null outside the pay phase', () => {
     expect(debtOf(testState())).toBeNull();
+  });
+});
+
+describe('buildOptions', () => {
+  it('offers an empty lot the available buildings of its zone, with costs and refusals', () => {
+    const s = testState(); s.phase = { kind: 'manage' }; give(s, 0, 9); s.players[0]!.cash = 60;
+    s.board.available = ['townhouses', 'condo', 'park', 'cinema'];
+    expect(buildOptions(s, 0, 9)).toMatchObject([
+      { building: 'townhouses', name: 'Townhouses', level: 1, cost: 50, refusal: null },
+      { building: 'condo', level: 1, cost: 80, refusal: "You don't have enough cash." },
+      { building: 'park', level: 1, cost: 40, refusal: null },
+    ]);
+  });
+  it('offers a mixed lot every available building', () => {
+    const s = testState(); s.phase = { kind: 'manage' }; give(s, 0, 1);
+    expect(buildOptions(s, 0, 1).map(o => o.building)).toEqual(s.board.available);
+  });
+  it('offers only the next level of what is there, and nothing at level 3', () => {
+    const s = testState(); s.phase = { kind: 'manage' };
+    give(s, 0, 9, 'condo', 2);
+    expect(buildOptions(s, 0, 9)).toMatchObject([{ building: 'condo', level: 3, refusal: 'Level 3 needs the whole district.' }]);
+    give(s, 0, 9, 'condo', 3);
+    expect(buildOptions(s, 0, 9)).toEqual([]);
+  });
+  it("offers nothing on a station or someone else's lot", () => {
+    const s = testState(); give(s, 0, 2); give(s, 1, 9);
+    expect(buildOptions(s, 0, 2)).toEqual([]);
+    expect(buildOptions(s, 0, 9)).toEqual([]);
+  });
+});
+
+describe('eventInfo', () => {
+  it('counts down the rounds an event has left', () => {
+    const s = testState();
+    expect(eventInfo(s)).toBeNull();
+    setEvent(s, 'housingBoom');
+    expect(eventInfo(s)).toEqual({ name: 'Housing boom', text: 'Residential rent doubles.', roundsLeft: 5 });
+    s.round += 5;
+    expect(eventInfo(s)!.roundsLeft).toBe(0);
+  });
+});
+
+describe('newSince', () => {
+  /** Plays a turn that ends without a decision: everyone lands on a space they own. */
+  const turn = (s: ReturnType<typeof testState>) => {
+    give(s, s.current, 3); place(s, s.current, 0); forceDice(s, [1, 2]);
+    const rolled = applyAction(s, s.current, { type: 'roll' });
+    return applyAction(rolled, s.current, { type: 'endTurn' });
+  };
+  it('finds the first log entry after the last turn the player finished', () => {
+    let s = testState(3);
+    expect(newSince(s, 0)).toBe(0);
+    s = turn(s); // seat 0's first turn, which has no opening entry
+    const end = s.log.findIndex(entry => entry.text === 'The Hoarder started a turn.');
+    expect(newSince(s, 0)).toBe(end);
+    s = turn(turn(s)); // back to seat 0
+    expect(s.current).toBe(0);
+    expect(newSince(s, 0)).toBe(end);
+    s = turn(s);
+    expect(s.log[newSince(s, 0)]).toMatchObject({ round: 2, text: 'The Hoarder started a turn.' });
   });
 });

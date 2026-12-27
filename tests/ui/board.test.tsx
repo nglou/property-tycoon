@@ -12,7 +12,9 @@ describe('Board', () => {
   it('names every space for screen readers, with owner and building', () => {
     const s = testState();
     give(s, 1, 9, 'condo', 2);
+    give(s, 0, 2);
     const html = draw(s);
+    expect(html).toContain('aria-label="North Station, owned by you"');
     expect(count(html, 'role="button"')).toBe(48);
     expect(html).toContain('aria-label="Willow Close 2, Residential, owned by The Hoarder, Condo tower level 2"');
     expect(html).toContain('aria-label="Willow Close 3, Residential, for sale at $100"');

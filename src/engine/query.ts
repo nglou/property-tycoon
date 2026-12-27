@@ -2,9 +2,11 @@
 import type { Action, BuildingId, GameState, PlayerId, Side, SpaceKind, Zone } from './types';
 import type { RentBreakdown } from './rent';
 import { BUILDINGS } from './buildings';
+import { EVENTS } from './events';
+import { turnStarted } from './log';
 import { TUNING } from './tuning';
 import { walk } from './board';
-import { lotRent, passingFee, rentFor, spaceFee, spaceIncome, stationRentFor } from './rent';
+import { buildingCost, lotRent, passingFee, rentFor, spaceFee, spaceIncome, stationRentFor } from './rent';
 import { liquidationValue, mortgageValue, sellBackPerLevel, unmortgageCost } from './worth';
 import { refusal } from './refusals';
 
@@ -88,4 +90,43 @@ export function debtOf(s: GameState): Debt | null {
   const { from, to, amount, reason } = s.payments[0]!;
   const { cash } = s.players[from]!;
   return { amount, reason, to, cash, short: Math.max(0, amount - cash), canRaise: liquidationValue(s, from) };
+}
+
+export interface BuildOption {
+  building: BuildingId; name: string; description: string; level: 1 | 2 | 3; cost: number; refusal: string | null;
+}
+
+/** What the player could build on their lot: any building its zone allows, or the next level of the one there. */
+export function buildOptions(s: GameState, p: PlayerId, spaceId: number): BuildOption[] {
+  const { kind, zone } = s.board.spaces[spaceId]!;
+  const { owner, building: present, level } = s.holdings[spaceId]!;
+  if (kind !== 'lot' || owner !== p || level === 3) return [];
+  const choices = present !== null ? [present] : s.board.available.filter(id => zone === 'mixed' || BUILDINGS[id].zone === zone);
+  return choices.map(building => ({
+    building, name: BUILDINGS[building].name, description: BUILDINGS[building].description,
+    level: (level + 1) as 1 | 2 | 3,
+    cost: buildingCost(s, spaceId, building),
+    refusal: refusal(s, p, { type: 'build', spaceId, building }),
+  }));
+}
+
+export interface EventInfo { name: string; text: string; roundsLeft: number }   // 0 in its last round
+
+export function eventInfo(s: GameState): EventInfo | null {
+  if (s.event === null) return null;
+  const { id, endsAfterRound } = s.event;
+  const { name, text } = EVENTS.find(event => event.id === id)!;
+  return { name, text, roundsLeft: endsAfterRound - s.round };
+}
+
+/** The index of the first log entry since the player last finished a turn, or 0 when the log holds no such turn. */
+export function newSince(s: GameState, p: PlayerId): number {
+  let since = 0;
+  let playing: PlayerId | null = s.startingPlayer; // the first turn of a game has no opening entry
+  s.log.forEach(({ player, text }, i) => {
+    if (player === null || text !== turnStarted(s.players[player]!.name)) return;
+    if (playing === p) since = i;
+    playing = player;
+  });
+  return since;
 }

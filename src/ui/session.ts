@@ -9,7 +9,11 @@ import type { Action, GameState, PlayerId } from '../engine/types';
 import type { SaveFile } from './storage';
 
 export interface Clock { now(): number; after(ms: number, run: () => void): () => void }   // `after` returns a cancel
-export interface SessionDeps { clock: Clock; save(file: SaveFile): boolean }
+export interface SessionDeps {
+  clock: Clock;
+  save(file: SaveFile): boolean;
+  saving?: boolean;               // false when the browser has already refused to save this game
+}
 export interface Snapshot {
   view: GameState;                // viewFor(state, humanSeat)
   yourMove: boolean;              // the human is the actor and nothing is still being shown
@@ -30,7 +34,7 @@ const MAX_PLAY_GAP_MS = 2 * 60_000;
 export function createSession(file: SaveFile, deps: SessionDeps): Session {
   let { state, playedMs } = file;
   const human = state.humanSeat!;
-  let saving = true;
+  let saving = deps.saving ?? true;
   let error: string | null = null;
   let reply: Snapshot['reply'] = null;
   let lastActionAt: number | null = null; // null until an action, so time with the page closed doesn't count

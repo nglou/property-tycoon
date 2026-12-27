@@ -84,4 +84,32 @@ describe('the board', () => {
     expect(await lastPointed(page)).toBe(null);
     await close();
   });
+
+  it('returns to the focused tile when the pointer leaves, and to the pointed one when the focus does', async () => {
+    const { page, close } = await openPage({ url });
+    await page.locator('[data-space="3"]').focus();
+    const { x, y } = await middleOf(page, 5);
+    await page.mouse.move(x, y);
+    expect(await lastPointed(page)).toBe(5);
+    await page.mouse.move(1, 1);
+    expect(await lastPointed(page)).toBe(3);
+    await page.mouse.move(x, y);
+    await page.evaluate(() => (document.activeElement as SVGElement).blur());
+    expect(await lastPointed(page)).toBe(5);
+    await close();
+  });
+
+  it('outlines the tile with the keyboard focus, apart from the selected outline', async () => {
+    const { page, close } = await openPage({ url });
+    const ring = page.locator('.outline.focus');
+    const { x, y } = await middleOf(page, 5);
+    await page.mouse.click(x, y);
+    expect(await ring.count()).toBe(0);
+    await page.keyboard.press('Tab');
+    expect(await ring.count()).toBe(1);
+    await page.keyboard.press('Enter'); // selected as well now
+    const strokes = await page.locator('.outline.focus, .outline.selected').evaluateAll((all) => all.map((one) => getComputedStyle(one).stroke));
+    expect(new Set(strokes).size).toBe(2);
+    await close();
+  });
 });

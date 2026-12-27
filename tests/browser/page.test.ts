@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SAVE_KEY, type SaveFile } from '../../src/ui/storage';
 import { openPage } from './harness';
 
 describe('the built page', () => {
@@ -22,7 +23,10 @@ describe('the built page', () => {
     await page.getByLabel('2 rivals').check();
     await page.getByLabel('Short').check();
     await page.getByRole('button', { name: 'Start game' }).click();
-    expect(await page.getByText(/S2-[0-9A-Z]{6}/).isVisible()).toBe(true);
+    expect(await page.getByRole('heading', { name: 'Race to $7,000' }).isVisible()).toBe(true);
+    const { state } = JSON.parse((await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY))!) as SaveFile;
+    expect(state.setup).toMatchObject({ rivals: 2, length: 'short' });
+    expect(state.players).toHaveLength(3);
     expect(errors).toEqual([]); await close();
   });
 });

@@ -2,7 +2,7 @@
 
 ## What this is
 
-A property-trading board game against computer rivals, where the rent a building earns depends partly on what stands next to it. So far the repository holds the rules engine, the rivals and a balance simulator. The browser screens (Plan 2) are being built: only the start screen exists so far, so there is nothing to play yet.
+A property-trading board game against computer rivals, where the rent a building earns depends partly on what stands next to it. So far the repository holds the rules engine, the rivals and a balance simulator. The browser screens (Plan 2) are being built. There is a rough version that can be played from start to finish, with plain blocks for buildings. It has no animation or building previews yet, and you can answer rivals' trade offers but not make your own.
 
 ## Requirements
 
@@ -11,14 +11,24 @@ A property-trading board game against computer rivals, where the rent a building
 
 ## Getting started
 
+To play:
+
 ```
 npm install
-npm test
-npm run typecheck
 npm run build
 ```
 
-`npm run build` writes the game to `dist/property-tycoon.html`, one file that opens by double-clicking. `npm run test:browser` builds it and tests it in Edge or Chrome, one of which must be installed.
+Then open `dist/property-tycoon.html` by double-clicking it. It is one file that needs no server or internet. The game saves itself in that browser after every move, and **Continue** on the start screen picks it up again.
+
+To check the code:
+
+```
+npm test
+npm run typecheck
+npm run test:browser
+```
+
+`npm run test:browser` builds it and tests it in Edge or Chrome, one of which must be installed.
 
 ## Balance simulator
 
@@ -69,6 +79,8 @@ Latest results: [balance report, 22 December 2026](docs/balance/2026-12-22-balan
   - `payments.ts`: the queue of money owed.
   - `worth.ts`: net worth and how much cash a player can raise.
   - `log.ts`: the game log.
+  - `query.ts`: what the screens ask about a game.
+  - `refusals.ts`: why an action is refused, in words for the player.
   - `tuning.ts`: money amounts, limits and other balance numbers.
   - `buildings.ts`: the buildings and their numbers.
   - `events.ts`: the city events.
@@ -88,7 +100,11 @@ Latest results: [balance report, 22 December 2026](docs/balance/2026-12-22-balan
   - `metrics.ts`: the summary figures and checks.
 - `src/ui/`: the browser screens, in progress.
   - `main.tsx` and `app.tsx`: start the page and choose the screen.
-  - `screens/start.tsx`: the start screen.
+  - `screens/`: the start, game and result screens.
+  - `panels/`: the race, the recent moves, each decision, the space details and the list of your spaces.
+  - `board/`: the tilted board.
+  - `session.ts`: the game in progress, with the rivals' moves.
+  - `storage.ts`: the saved game.
   - `seed.ts`: picks the seed of a new game.
   - `theme.ts` and `styles.css`: colours, names and page styles.
 - `scripts/build.mjs`: builds the single page.

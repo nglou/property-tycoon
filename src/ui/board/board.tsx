@@ -1,4 +1,5 @@
 /** The tilted board: the ground, a tile for every space, and what stands on them. */
+import { useRef, useState } from 'preact/hooks';
 import { BUILDINGS } from '../../engine/buildings';
 import { spaceInfo, type SpaceInfo } from '../../engine/query';
 import type { GameState } from '../../engine/types';
@@ -35,19 +36,27 @@ function middle(id: number): { x: number; y: number } {
   return project(x + 0.5, y + 0.5);
 }
 
-function labelOf(view: GameState, info: SpaceInfo): string {
+/** A space in one line: its name, zone, owner and building. */
+export function labelOf(view: GameState, info: SpaceInfo): string {
   if (info.kind === 'go' || info.kind === 'event') return info.name;
   const { name, zone, owner, price, mortgaged, building } = info;
   return [
     name,
     zone && ZONE_NAMES[zone],
-    owner === null ? `for sale at ${money(price)}` : `owned by ${view.players[owner]!.name}`,
+    owner === null ? `for sale at ${money(price)}` : `owned by ${owner === view.humanSeat ? 'you' : view.players[owner]!.name}`,
     mortgaged && 'mortgaged',
     building && `${building.name} level ${building.level}`,
   ].filter(Boolean).join(', ');
 }
 
-function Tile({ view, info, onSelect, onPoint }: { view: GameState; info: SpaceInfo } & Pick<BoardProps, 'onSelect' | 'onPoint'>) {
+interface TileProps {
+  view: GameState; info: SpaceInfo;
+  onSelect(id: number): void;
+  onHover(id: number | null): void;
+  onFocus(id: number | null, byKeyboard: boolean): void;
+}
+
+function Tile({ view, info, onSelect, onHover, onFocus }: TileProps) {
   const { id, kind, zone, owner, mortgaged } = info;
   const colours = zone === null ? null : ZONE_COLOURS[zone];
   const plain = kind === 'lot' ? null : PLAIN[kind];
@@ -60,8 +69,8 @@ function Tile({ view, info, onSelect, onPoint }: { view: GameState; info: SpaceI
         event.preventDefault();
         onSelect(id);
       }}
-      onPointerEnter={() => onPoint(id)} onPointerLeave={() => onPoint(null)}
-      onFocus={() => onPoint(id)} onBlur={() => onPoint(null)}>
+      onPointerEnter={() => onHover(id)} onPointerLeave={() => onHover(null)}
+      onFocus={(event) => onFocus(id, event.currentTarget.matches(':focus-visible'))} onBlur={() => onFocus(null, false)}>
       <polygon class="face" points={face(id)} fill={colours?.fill ?? plain?.fill}
         stroke={colours?.edge ?? '#8d877a'} />
       {mortgaged && <polygon class="hatch" points={face(id)} fill="url(#mortgage-hatch)" />}
@@ -90,8 +99,21 @@ function Ground() {
 
 export function Board({ view, selected, highlights, onSelect, onPoint }: BoardProps) {
   const spaces = view.board.spaces.map(({ id }) => spaceInfo(view, id));
+  const [keyboardFocus, setKeyboardFocus] = useState<number | null>(null);
+  // The latest of the two is reported, and the other again once that one goes away.
+  const pointed = useRef<{ pointer: number | null; focus: number | null }>({ pointer: null, focus: null });
+  const hover = (id: number | null) => {
+    pointed.current.pointer = id;
+    onPoint(id ?? pointed.current.focus);
+  };
+  const focus = (id: number | null, byKeyboard: boolean) => {
+    pointed.current.focus = id;
+    setKeyboardFocus(byKeyboard ? id : null);
+    onPoint(id ?? pointed.current.pointer);
+  };
   return (
-    <svg class="board" viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="group" aria-label="Board">
+    // Kept to the left, which leaves the room at the right for the panels.
+    <svg class="board" viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} preserveAspectRatio="xMinYMid meet" role="group" aria-label="Board">
       <defs>
         <pattern id="mortgage-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="3" height="7" fill="#26241f" fill-opacity="0.45" />
@@ -99,11 +121,13 @@ export function Board({ view, selected, highlights, onSelect, onPoint }: BoardPr
       </defs>
       <Ground />
       {/* In lap order, which is also the order Tab goes through them. */}
-      {spaces.map((info) => <Tile key={info.id} view={view} info={info} onSelect={onSelect} onPoint={onPoint} />)}
+      {spaces.map((info) => <Tile key={info.id} view={view} info={info} onSelect={onSelect} onHover={hover} onFocus={focus} />)}
       {/* Above every tile, so that a nearer tile cannot cover part of an outline. */}
       <g class="outlines">
         {selected !== null && <polygon class="outline selected" points={face(selected)} />}
-        {highlights.map((id) => <polygon class="outline highlight" points={face(id)} />)}
+        {highlights.map((id) => <polygon key={id} class="outline highlight" points={face(id)} />)}
+        {/* Around the tile rather than on it, so that the other outlines can't hide it. */}
+        {keyboardFocus !== null && <polygon class="outline focus" points={patch(keyboardFocus, -0.08, -0.08, 1.08, 1.08)} />}
       </g>
       {/* Far to near, so that nearer things cover farther ones. */}
       <g class="standing">

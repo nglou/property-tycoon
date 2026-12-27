@@ -8,7 +8,7 @@ import { createRng, pick, randInt, shuffle } from './rng';
 import { generateBoard, splitEntered, walk } from './board';
 import { passingFee, rentFor, turnIncome } from './rent';
 import { liquidationValue, netWorth } from './worth';
-import { addLog } from './log';
+import { addLog, turnStarted } from './log';
 import { queuePayment, settlePayments } from './payments';
 import { bid, build, buy, decline, mortgage, propertyReason, sell, unmortgage } from './property';
 import { proposeTrade, respondTrade, tradeReason } from './trade';
@@ -251,7 +251,7 @@ export function nextTurn(d: GameState): void {
   if (newRound) startRound(d);
   d.turn = freshTurn();
   const player = d.players[d.current]!;
-  addLog(d, player.id, `${player.name} started a turn.`);
+  addLog(d, player.id, turnStarted(player.name));
   const income = turnIncome(d, player.id);
   if (income > 0) {
     player.cash += income;

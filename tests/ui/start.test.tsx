@@ -18,7 +18,7 @@ describe('setupFrom', () => {
 
 describe('StartScreen', () => {
   it('shows each length with how long it takes', () => {
-    const html = render(<StartScreen onStart={() => {}} />);
+    const html = render(<StartScreen saved={{ kind: 'none' }} onStart={() => {}} onContinue={() => {}} />);
     for (const minutes of [25, 45, 75]) expect(html).toContain(`about ${minutes} minutes`);
   });
 });

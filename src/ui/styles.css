@@ -7,8 +7,8 @@ body {
 .start {
   box-sizing: border-box;
   max-width: 26rem;
-  margin: 2rem auto;
-  padding: 1.5rem 2rem;
+  margin: 1rem auto;
+  padding: 1rem 2rem;
   background: #fffdf7;
   border: 1px solid #b9b09a;
   border-radius: 8px;
@@ -16,6 +16,7 @@ body {
 h1 { margin: 0 0 1rem; text-align: center; }
 fieldset { margin: 0 0 1rem; border: 1px solid #b9b09a; border-radius: 6px; }
 fieldset label { display: block; }
+.row label { display: inline-block; margin-right: 1.25rem; }
 input[type='radio'] { margin-right: 0.5rem; accent-color: #d62839; }
 .hint { margin-left: 0.5rem; color: #6b6557; font-size: 0.875rem; }
 .code { display: block; margin-bottom: 1rem; }
@@ -32,12 +33,69 @@ button {
   font-weight: 700;
   cursor: pointer;
 }
+button:disabled { background: #e6dfcd; color: #6b6557; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid #1257d6; outline-offset: 1px; }
+.minor button:enabled, .plain, .menu { background: #fffdf7; color: #26241f; box-shadow: inset 0 0 0 1px #8d877a; }
+button:enabled:hover { filter: brightness(0.94); }
+h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+.saved, .replace { display: grid; gap: 0.5rem; margin-bottom: 1rem; padding: 0.75rem; background: #f4ecd9; border-radius: 6px; }
+.result { display: grid; gap: 1rem; }
+.result h2 { font-size: 1rem; }
+.outcome { font-size: 1.25rem; font-weight: 700; text-align: center; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.75rem; }
+dt { color: #6b6557; }
+dd { text-align: right; font-weight: 600; }
+
+/* The columns leave the board uncovered: its corners are empty, and it is drawn at the left of the window. */
+.game { position: relative; height: 100vh; overflow: clip; font-size: 0.875rem; }
+.left, .right, .middle { position: absolute; pointer-events: none; }
+.left > *, .right > *, .middle > * { pointer-events: auto; }
+.left, .right { top: 12px; bottom: 12px; display: flex; flex-direction: column; }
+.left { left: 12px; width: clamp(230px, 18.3vw, 320px); justify-content: space-between; }
+.right { right: 12px; width: clamp(240px, 19.5vw, 320px); gap: 8px; }
+.middle { top: 12px; left: calc(clamp(230px, 18.3vw, 320px) + 24px); right: calc(clamp(240px, 19.5vw, 320px) + 24px); display: grid; gap: 8px; justify-items: start; }
+.panel, .caption, .notice { box-sizing: border-box; background: #fffdf7; border: 1px solid #b9b09a; border-radius: 8px; }
+.panel { overflow-y: auto; padding: 10px 12px; }
+.panel h2 { font-size: 1rem; line-height: 1.3; }
+.panel h3 { margin-top: 0.4rem; font-size: 0.8125rem; }
+.panel button { padding: 0.4rem 0.6rem; }
+.panel .hint { margin-left: 0; font-size: 0.8125rem; font-weight: 400; }
+.top { display: flex; gap: 8px; }
+.menu { width: auto; padding: 0.35rem 1rem; }
+.caption, .notice { padding: 0.35rem 0.75rem; }
+.notice { border: 2px solid #a81e2c; font-weight: 600; }
+
+.race { max-height: 42%; }
+.race li { display: grid; grid-template-columns: 1fr auto; }
+.race .worth { font-weight: 600; }
+.bar { grid-column: 1 / -1; height: 8px; margin-bottom: 4px; overflow: hidden; background: #e6dfcd; border-radius: 4px; }
+.bar div { height: 100%; }
+.facts { display: flex; justify-content: space-between; margin-top: 4px; }
+.event { margin-top: 4px; padding: 4px 8px; background: #fff7d1; border-radius: 6px; }
+.moves { max-height: 35%; line-height: 1.3; }
+.moves li { padding: 1px 0; }
+.moves .new { padding-left: 8px; border-left: 3px solid #d62839; }
+
+.turn { flex: none; max-height: 55%; display: grid; gap: 8px; }
+.turn.yours { border: 2px solid #d62839; }
+.refusal { display: block; color: #a81e2c; font-size: 0.8125rem; }
+.side button { display: grid; background: var(--fill); color: #26241f; box-shadow: inset 0 0 0 2px var(--edge); font-weight: 400; text-align: left; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bid input { box-sizing: border-box; width: 100%; padding: 0.3rem; font: inherit; }
+.card { flex: 0 1 auto; min-height: 0; }
+.card > * + * { margin-top: 6px; }
+.reasons { padding-left: 8px; border-left: 3px solid #e6dfcd; font-size: 0.8125rem; }
+.list { flex: 0 1 auto; min-height: 0; }
+.card + .list { flex: 1 0 22%; max-height: max-content; }
+.panel .link { width: auto; padding: 0; background: none; color: #1f4f9c; text-align: left; text-decoration: underline; }
+.group li { padding: 1px 0; }
 /* The background carries the board's sky into whatever its shape leaves over. */
 .board { display: block; width: 100%; height: 100%; background: #cfe3ee; }
 .tile { cursor: pointer; outline: none; }
-.tile:focus-visible .face { stroke: #26241f; stroke-width: 3; }
 /* Whatever stands on or over a tile lets the pointer through to it. */
 .outlines, .standing { pointer-events: none; }
 .outline { fill: none; stroke-linejoin: round; }
 .outline.selected { stroke: #26241f; stroke-width: 4; }
+.outline.focus { stroke: #1257d6; stroke-width: 4; }
 .outline.highlight { stroke: #d62839; stroke-width: 4; stroke-dasharray: 8 5; }
