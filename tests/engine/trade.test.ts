@@ -219,3 +219,9 @@ describe('proposing and responding', () => {
     expect(JSON.parse(JSON.stringify(u))).toEqual(u);
   });
 });
+
+it('lists three or more things in an offer with commas and a final "and"', () => {
+  const s = managing(); give(s, 0, 1); give(s, 0, 2); give(s, 1, 9);
+  const t = propose(s, offer({ giveSpaces: [1, 2], giveCash: 50, getSpaces: [9] }));
+  expect(t.log.at(-1)!.text).toBe('You offered The Hoarder Old Town 1, North Station and $50 for Willow Close 2.');
+});
